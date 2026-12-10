@@ -6,10 +6,12 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -29,6 +31,10 @@ class User(Base):
     grade_range_boulder: Mapped[str | None] = mapped_column(String(20))  # e.g. "V3-V5"
     grade_range_route: Mapped[str | None] = mapped_column(String(20))  # e.g. "5.10c-5.11b"
     goals: Mapped[str | None] = mapped_column(Text)
+    # What they said they want to improve, as plan-generator focus keys
+    # (e.g. ["finger_strength", "steep_terrain"]). Leads their training blocks
+    # until the logbook has enough history for the detectors to take over.
+    training_focus: Mapped[list | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -46,6 +52,9 @@ class User(Base):
         back_populates="user", cascade="all, delete-orphan"
     )
     plans: Mapped[list["TrainingPlan"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    expeditions: Mapped[list["Expedition"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
 
@@ -102,11 +111,26 @@ class TrainingSession(Base):
     notes: Mapped[str | None] = mapped_column(Text)
     # Structured workout data, e.g. [{"exercise": "hangboard", "detail": "20mm 7/3 repeaters", "sets": 6}]
     workout_details: Mapped[list | None] = mapped_column(JSON)
+    # Set when the session was logged from a plan: which planned slot it
+    # fulfils. A slot can be logged once — that is what makes "every planned
+    # session done" a fact about the logbook rather than a checkbox.
+    plan_id: Mapped[int | None] = mapped_column(
+        ForeignKey("training_plans.id", ondelete="SET NULL"), index=True
+    )
+    plan_week: Mapped[int | None] = mapped_column(Integer)
+    plan_day: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
 
+    # NULLs are distinct in a unique index on both SQLite and Postgres, so
+    # sessions that weren't logged from a plan never collide.
+    __table_args__ = (
+        Index("uq_training_sessions_plan_slot", "plan_id", "plan_week", "plan_day", unique=True),
+    )
+
     user: Mapped[User] = relationship(back_populates="sessions")
+    plan: Mapped["TrainingPlan | None"] = relationship()
 
 
 class Video(Base):
@@ -270,3 +294,83 @@ class TrainingPlan(Base):
     )
 
     user: Mapped[User] = relationship(back_populates="plans")
+    # Set when this block is a stage of an expedition.
+    stage: Mapped["ExpeditionStage | None"] = relationship(back_populates="plan")
+
+
+class Expedition(Base):
+    """One attempt at a mountain: a sequence of training-block stages.
+
+    Which mountain, and what its camps are, lives in the registry
+    (``expedition/mountains.json``) — this row only records the attempt. All
+    progress is derived from sessions logged against each stage's plan, so
+    nothing here can disagree with the logbook.
+    """
+
+    __tablename__ = "expeditions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    mountain_key: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(12), default="active")  # active / summited / abandoned
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    # Set when summited or abandoned; both are final.
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    # One expedition under way per user, enforced by the database so two
+    # simultaneous starts can't both get past the check in the service.
+    __table_args__ = (
+        Index(
+            "uq_expeditions_one_active",
+            "user_id",
+            unique=True,
+            sqlite_where=text("status = 'active'"),
+            postgresql_where=text("status = 'active'"),
+        ),
+    )
+
+    user: Mapped[User] = relationship(back_populates="expeditions")
+    stages: Mapped[list["ExpeditionStage"]] = relationship(
+        back_populates="expedition",
+        cascade="all, delete-orphan",
+        order_by="ExpeditionStage.stage_index",
+    )
+
+
+class ExpeditionStage(Base):
+    """One leg of an expedition: route point ``stage_index`` to the next one.
+
+    Every stage row exists from the start so the timeline is complete; a stage
+    is *started* when a plan is attached and *complete* when every session of
+    that plan has been logged.
+    """
+
+    __tablename__ = "expedition_stages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    expedition_id: Mapped[int] = mapped_column(
+        ForeignKey("expeditions.id", ondelete="CASCADE"), index=True
+    )
+    stage_index: Mapped[int] = mapped_column(Integer)
+    plan_id: Mapped[int | None] = mapped_column(
+        ForeignKey("training_plans.id", ondelete="SET NULL"), index=True
+    )
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    __table_args__ = (
+        Index("uq_expedition_stages_expedition_stage", "expedition_id", "stage_index", unique=True),
+    )
+
+    expedition: Mapped[Expedition] = relationship(back_populates="stages")
+    plan: Mapped[TrainingPlan | None] = relationship(back_populates="stage")
