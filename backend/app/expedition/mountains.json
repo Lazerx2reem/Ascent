@@ -1,0 +1,238 @@
+{
+  "attribution": {
+    "3dep": "3DEP data courtesy of the U.S. Geological Survey",
+    "mapzen": "Terrain tiles by Mapzen (AWS Terrain Tiles)",
+    "swissalti3d": "swissALTI3D ©swisstopo",
+    "cop_dem": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+    "sentinel2_2025": "Contains modified Copernicus Sentinel data 2025",
+    "osm": "Route and camps © OpenStreetMap contributors (openstreetmap.org/copyright)",
+    "sentinel2_2019": "Contains modified Copernicus Sentinel data 2019",
+    "sentinel2_2021": "Contains modified Copernicus Sentinel data 2021",
+    "sentinel2_2022": "Contains modified Copernicus Sentinel data 2022",
+    "sentinel2_2024": "Contains modified Copernicus Sentinel data 2024",
+    "sentinel2_2026": "Contains modified Copernicus Sentinel data 2026",
+    "ign_lidarhd": "Source: IGN – MNT LiDAR HD, updated 30 September 2026, Licence Ouverte 2.0 (data.gouv.fr/datasets/mnt-lidar-hd)"
+  },
+  "mountains": [
+    {
+      "key": "everest",
+      "name": "Everest",
+      "range": "Himalaya",
+      "country": "Nepal / China",
+      "summit_elevation_m": 8849,
+      "route_name": "South Col route",
+      "sources": ["cop_dem", "sentinel2_2021", "osm"],
+      "view": {
+        "viewpoint": { "name": "Kala Patthar", "lat": 27.9958, "lon": 86.8284 },
+        "distance_km": 9.56,
+        "camera_elevation_m": 5650,
+        "target_elevation_m": 7600,
+        "frame_width_km": 9.0,
+        "frame_height_km": 3.6,
+        "sun": { "azimuth_deg": 239, "elevation_deg": 25 },
+        "height_scale": 1.0,
+        "peak_extent_km": 12
+      },
+      "route_points": [
+        { "name": "Gorak Shep", "kind": "start", "elevation_m": 5164, "lat": 27.98068, "lon": 86.82893, "verified": true },
+        { "name": "Base Camp", "kind": "camp", "elevation_m": 5364, "lat": 28.00722, "lon": 86.85944, "verified": true, "via": [[27.98334, 86.83168], [27.98692, 86.83918], [27.99735, 86.84452], [27.99795, 86.84539], [27.99685, 86.84667], [28.003, 86.85616], [28.00482, 86.85873]] },
+        { "name": "Camp 1", "kind": "camp", "elevation_m": 6065, "lat": 27.98642, "lon": 86.87652, "verified": true, "via": [[28.00139, 86.85888], [28.00107, 86.86358], [27.99904, 86.86492], [27.9967, 86.86923], [27.99675, 86.87187], [27.99474, 86.87639], [27.99323, 86.8764], [27.991, 86.87886]] },
+        { "name": "Camp 2", "kind": "camp", "elevation_m": 6400, "lat": 27.98156, "lon": 86.89914, "verified": true, "via": [[27.98424, 86.87681], [27.98246, 86.88032], [27.98308, 86.88416]] },
+        { "name": "Camp 3", "kind": "camp", "elevation_m": 7200, "lat": 27.96889, "lon": 86.91781, "verified": true, "via": [[27.97794, 86.90714], [27.97114, 86.91377], [27.97032, 86.91643]] },
+        { "name": "South Col (Camp 4)", "kind": "camp", "elevation_m": 7950, "lat": 27.975, "lon": 86.932083, "verified": true, "via": [[27.9672, 86.92362], [27.96814, 86.92662], [27.96954, 86.92791], [27.97102, 86.92744], [27.97359, 86.93035], [27.97516, 86.93029]] },
+        { "name": "Summit", "kind": "summit", "elevation_m": 8849, "lat": 27.98833, "lon": 86.92528, "verified": true, "via": [[27.97516, 86.93029], [27.98251, 86.92911], [27.98442, 86.92605]] }
+      ]
+    },
+    {
+      "key": "k2",
+      "name": "K2",
+      "range": "Karakoram",
+      "country": "Pakistan / China",
+      "summit_elevation_m": 8611,
+      "route_name": "Abruzzi Spur",
+      "sources": ["cop_dem", "sentinel2_2025", "osm"],
+      "view": {
+        "viewpoint": { "name": "Concordia", "lat": 35.7416, "lon": 76.5119 },
+        "distance_km": 15.7,
+        "camera_elevation_m": 4900,
+        "target_elevation_m": 6800,
+        "frame_width_km": 8.0,
+        "frame_height_km": 4.5,
+        "sun": { "azimuth_deg": 85, "elevation_deg": 30 },
+        "height_scale": 1.0,
+        "peak_extent_km": 10
+      },
+      "route_points": [
+        { "name": "Concordia", "kind": "start", "elevation_m": 4600, "lat": 35.74162, "lon": 76.51189, "verified": true },
+        { "name": "Base Camp", "kind": "camp", "elevation_m": 5000, "lat": 35.83454, "lon": 76.50927, "verified": true, "via": [[35.74234, 76.51577], [35.74562, 76.51667], [35.75354, 76.52378], [35.7612, 76.52545], [35.82072, 76.51267], [35.82832, 76.50748]] },
+        { "name": "Camp 1", "kind": "camp", "elevation_m": 6050, "lat": 35.866, "lon": 76.53609, "verified": true, "via": [[35.84193, 76.51735], [35.85452, 76.54083], [35.85815, 76.54124], [35.86009, 76.54329], [35.86375, 76.53986]] },
+        { "name": "Camp 2", "kind": "camp", "elevation_m": 6700, "lat": 35.87122, "lon": 76.53354, "verified": false, "via": [[35.86828, 76.53373], [35.87056, 76.5343]] },
+        { "name": "Camp 3", "kind": "camp", "elevation_m": 7350, "lat": 35.87387, "lon": 76.52641, "verified": false, "via": [[35.87488, 76.52858]] },
+        { "name": "The Shoulder (Camp 4)", "kind": "camp", "elevation_m": 7750, "lat": 35.87684, "lon": 76.523, "verified": false },
+        { "name": "Summit", "kind": "summit", "elevation_m": 8611, "lat": 35.8825, "lon": 76.51333, "verified": true, "via": [[35.87767, 76.52205], [35.87624, 76.51975]] }
+      ]
+    },
+    {
+      "key": "mont_blanc",
+      "name": "Mont Blanc",
+      "range": "Alps",
+      "country": "France / Italy",
+      "summit_elevation_m": 4808,
+      "route_name": "Goûter route",
+      "sources": ["ign_lidarhd", "cop_dem", "sentinel2_2025", "osm"],
+      "view": {
+        "viewpoint": { "name": "Le Brévent", "lat": 45.9342, "lon": 6.8378 },
+        "distance_km": 11.41,
+        "camera_elevation_m": 2530,
+        "target_elevation_m": 3500,
+        "frame_width_km": 8.0,
+        "frame_height_km": 3.6,
+        "sun": { "azimuth_deg": 250, "elevation_deg": 25 },
+        "height_scale": 1.0,
+        "peak_extent_km": 14
+      },
+      "route_points": [
+        { "name": "Nid d'Aigle", "kind": "start", "elevation_m": 2372, "lat": 45.85606, "lon": 6.79957, "verified": true },
+        { "name": "Tête Rousse Hut", "kind": "camp", "elevation_m": 3167, "lat": 45.85494, "lon": 6.81753, "verified": true, "via": [[45.85761, 6.8018], [45.8576, 6.80307], [45.86033, 6.80528], [45.86172, 6.80782], [45.8631, 6.80887], [45.85939, 6.81369]] },
+        { "name": "Goûter Hut", "kind": "camp", "elevation_m": 3835, "lat": 45.85122, "lon": 6.83073, "verified": true, "via": [[45.85556, 6.81882], [45.85545, 6.82256], [45.85479, 6.82291], [45.85456, 6.8242], [45.85367, 6.82437], [45.85395, 6.82652], [45.85341, 6.8303]] },
+        { "name": "Vallot Hut", "kind": "camp", "elevation_m": 4362, "lat": 45.83909, "lon": 6.85219, "verified": true, "via": [[45.84814, 6.833], [45.8478, 6.83569], [45.84576, 6.83761], [45.8457, 6.83922], [45.84455, 6.83926], [45.84523, 6.84191], [45.84427, 6.84451], [45.84182, 6.84666]] },
+        { "name": "Summit", "kind": "summit", "elevation_m": 4808, "lat": 45.83278, "lon": 6.865, "verified": true, "via": [[45.83838, 6.85205], [45.83571, 6.85501], [45.83336, 6.85918], [45.83288, 6.86015]] }
+      ]
+    },
+    {
+      "key": "matterhorn",
+      "name": "Matterhorn",
+      "range": "Alps",
+      "country": "Switzerland / Italy",
+      "summit_elevation_m": 4478,
+      "route_name": "Hörnli ridge",
+      "sources": ["swissalti3d", "cop_dem", "sentinel2_2025"],
+      "view": {
+        "viewpoint": { "name": "Zermatt", "lat": 46.0207, "lon": 7.7491 },
+        "distance_km": 6.0,
+        "camera_elevation_m": 3300,
+        "target_elevation_m": 3700,
+        "frame_width_km": 4.5,
+        "frame_height_km": 2.4,
+        "sun": { "azimuth_deg": 110, "elevation_deg": 32 },
+        "height_scale": 1.0,
+        "peak_extent_km": 8
+      },
+      "route_points": [
+        { "name": "Schwarzsee", "kind": "start", "elevation_m": 2583, "lat": 45.9917, "lon": 7.7067, "verified": false },
+        { "name": "Hörnli Hut", "kind": "camp", "elevation_m": 3260, "lat": 45.982083, "lon": 7.677083, "verified": true, "via": [[45.99044, 7.69731], [45.98904, 7.69484], [45.98756, 7.68845], [45.98654, 7.68629], [45.98478, 7.68464]] },
+        { "name": "Solvay Hut", "kind": "camp", "elevation_m": 4003, "lat": 45.97875, "lon": 7.662917, "verified": true, "via": [[45.98029, 7.66706]] },
+        { "name": "Summit", "kind": "summit", "elevation_m": 4478, "lat": 45.97639, "lon": 7.65861, "verified": true, "via": [[45.97791, 7.66054]] }
+      ]
+    },
+    {
+      "key": "denali",
+      "name": "Denali",
+      "range": "Alaska Range",
+      "country": "United States",
+      "summit_elevation_m": 6190,
+      "route_name": "West Buttress",
+      "sources": ["cop_dem", "sentinel2_2019", "osm"],
+      "view": {
+        "viewpoint": { "name": "Wonder Lake", "lat": 63.4761, "lon": -150.8769 },
+        "distance_km": 45.4,
+        "camera_elevation_m": 650,
+        "target_elevation_m": 3500,
+        "frame_width_km": 20.0,
+        "frame_height_km": 6.5,
+        "sun": { "azimuth_deg": 300, "elevation_deg": 12 },
+        "height_scale": 1.0,
+        "peak_extent_km": 18
+      },
+      "route_points": [
+        { "name": "Kahiltna Base Camp", "kind": "start", "elevation_m": 2200, "lat": 62.96793, "lon": -151.17105, "verified": true },
+        { "name": "Camp 1", "kind": "camp", "elevation_m": 2380, "lat": 63.03041, "lon": -151.1845, "verified": true, "via": [[62.97196, -151.19685], [62.989, -151.2099], [62.99769, -151.20715], [63.00572, -151.19024], [63.011, -151.18569], [63.01921, -151.18136], [63.02402, -151.18539]] },
+        { "name": "Camp 2 (11k)", "kind": "camp", "elevation_m": 3410, "lat": 63.07434, "lon": -151.14668, "verified": true, "via": [[63.03572, -151.18077], [63.04908, -151.18607], [63.0572, -151.1826], [63.05838, -151.18367], [63.0667, -151.17763], [63.07492, -151.17051], [63.07568, -151.1675], [63.07607, -151.16252]] },
+        { "name": "Camp 3 (14 Camp)", "kind": "camp", "elevation_m": 4330, "lat": 63.06984, "lon": -151.07666, "verified": true, "via": [[63.07596, -151.13561], [63.07329, -151.12047], [63.0676, -151.10661], [63.06839, -151.09461], [63.07091, -151.08695]] },
+        { "name": "High Camp", "kind": "camp", "elevation_m": 5240, "lat": 63.07878, "lon": -151.05394, "verified": true, "via": [[63.08075, -151.07175], [63.08142, -151.06344]] },
+        { "name": "Summit", "kind": "summit", "elevation_m": 6190, "lat": 63.06917, "lon": -151.00639, "verified": true, "via": [[63.0782, -151.04404], [63.07954, -151.03588], [63.08154, -151.03062], [63.07868, -151.02854], [63.07317, -151.02803], [63.06774, -151.01324]] }
+      ]
+    },
+    {
+      "key": "rainier",
+      "name": "Mount Rainier",
+      "range": "Cascades",
+      "country": "United States",
+      "summit_elevation_m": 4391,
+      "route_name": "Disappointment Cleaver",
+      "sources": ["3dep", "mapzen", "sentinel2_2022", "osm"],
+      "view": {
+        "viewpoint": { "name": "Paradise", "lat": 46.7869, "lon": -121.7339 },
+        "distance_km": 22.0,
+        "camera_elevation_m": 2700,
+        "target_elevation_m": 2900,
+        "frame_width_km": 16.0,
+        "frame_height_km": 4.0,
+        "sun": { "azimuth_deg": 100, "elevation_deg": 30 },
+        "height_scale": 1.0,
+        "peak_extent_km": 16
+      },
+      "route_points": [
+        { "name": "Paradise", "kind": "start", "elevation_m": 1650, "lat": 46.78635, "lon": -121.73604, "verified": true },
+        { "name": "Camp Muir", "kind": "camp", "elevation_m": 3080, "lat": 46.83544, "lon": -121.73285, "verified": true, "via": [[46.78878, -121.73694], [46.79076, -121.73538], [46.80306, -121.73461], [46.80487, -121.73317], [46.80636, -121.72818], [46.81377, -121.7246], [46.82423, -121.72903], [46.82996, -121.72927]] },
+        { "name": "Summit", "kind": "summit", "elevation_m": 4391, "lat": 46.8528, "lon": -121.7604, "verified": true, "via": [[46.83937, -121.73297], [46.84577, -121.73816], [46.84884, -121.73626], [46.8492, -121.74474], [46.85134, -121.74863], [46.84977, -121.75147], [46.85373, -121.75897]] }
+      ]
+    },
+    {
+      "key": "aconcagua",
+      "name": "Aconcagua",
+      "range": "Andes",
+      "country": "Argentina",
+      "summit_elevation_m": 6961,
+      "route_name": "Normal route",
+      "sources": ["cop_dem", "sentinel2_2026", "osm"],
+      "view": {
+        "viewpoint": { "name": "Laguna de Horcones", "lat": -32.80534, "lon": -69.94116 },
+        "distance_km": 14.0,
+        "camera_elevation_m": 5400,
+        "target_elevation_m": 5600,
+        "frame_width_km": 6.8,
+        "frame_height_km": 3.4,
+        "sun": { "azimuth_deg": 85, "elevation_deg": 32 },
+        "height_scale": 1.0,
+        "peak_extent_km": 10
+      },
+      "route_points": [
+        { "name": "Plaza de Mulas", "kind": "start", "elevation_m": 4370, "lat": -32.64876, "lon": -70.05793, "verified": true },
+        { "name": "Plaza Canadá", "kind": "camp", "elevation_m": 5050, "lat": -32.64505, "lon": -70.04338, "verified": true, "via": [[-32.6476, -70.0575], [-32.64789, -70.05407], [-32.64694, -70.05328], [-32.64659, -70.05003], [-32.64596, -70.04978], [-32.64656, -70.04759], [-32.64367, -70.04525], [-32.64426, -70.04473]] },
+        { "name": "Nido de Cóndores", "kind": "camp", "elevation_m": 5570, "lat": -32.63685, "lon": -70.0292, "verified": true, "via": [[-32.6443, -70.04117], [-32.6398, -70.03748], [-32.63822, -70.03183]] },
+        { "name": "Berlín / Cólera", "kind": "camp", "elevation_m": 5970, "lat": -32.63734, "lon": -70.01833, "verified": true, "via": [[-32.63476, -70.02296], [-32.63697, -70.02247], [-32.63619, -70.02073], [-32.63691, -70.02064]] },
+        { "name": "Summit", "kind": "summit", "elevation_m": 6961, "lat": -32.65306, "lon": -70.01167, "verified": true, "via": [[-32.64042, -70.01842], [-32.64161, -70.016], [-32.64311, -70.01544], [-32.64535, -70.01642], [-32.6462, -70.01559], [-32.6535, -70.01615]] }
+      ]
+    },
+    {
+      "key": "kilimanjaro",
+      "name": "Kilimanjaro",
+      "range": "East Africa",
+      "country": "Tanzania",
+      "summit_elevation_m": 5895,
+      "route_name": "Machame route",
+      "sources": ["cop_dem", "sentinel2_2024", "osm"],
+      "view": {
+        "viewpoint": { "name": "Amboseli", "lat": -2.6724, "lon": 37.2383 },
+        "distance_km": 45.0,
+        "camera_elevation_m": 1600,
+        "target_elevation_m": 3700,
+        "frame_width_km": 26.0,
+        "frame_height_km": 6.0,
+        "sun": { "azimuth_deg": 62, "elevation_deg": 26 },
+        "height_scale": 1.15,
+        "peak_extent_km": 26
+      },
+      "route_points": [
+        { "name": "Machame Gate", "kind": "start", "elevation_m": 1800, "lat": -3.17347, "lon": 37.23922, "verified": true },
+        { "name": "Machame Camp", "kind": "camp", "elevation_m": 3000, "lat": -3.09547, "lon": 37.26638, "verified": true, "via": [[-3.168, 37.23706], [-3.15203, 37.2434], [-3.14653, 37.24302], [-3.14012, 37.24677], [-3.13688, 37.24577], [-3.12785, 37.24818]] },
+        { "name": "Shira Camp", "kind": "camp", "elevation_m": 3850, "lat": -3.05457, "lon": 37.27572, "verified": true, "via": [[-3.09088, 37.27257], [-3.07805, 37.28445], [-3.07524, 37.28421], [-3.07069, 37.28144], [-3.06926, 37.27843], [-3.06685, 37.27638]] },
+        { "name": "Barranco Camp", "kind": "camp", "elevation_m": 3960, "lat": -3.09515, "lon": 37.32964, "verified": true, "via": [[-3.05402, 37.28833], [-3.05697, 37.30594], [-3.06798, 37.32712], [-3.06947, 37.32806], [-3.08377, 37.32514], [-3.08664, 37.32573], [-3.0899, 37.3289]] },
+        { "name": "Karanga Camp", "kind": "camp", "elevation_m": 4035, "lat": -3.11274, "lon": 37.35498, "verified": true, "via": [[-3.09403, 37.33196], [-3.09999, 37.33749], [-3.10129, 37.34219], [-3.10262, 37.34223], [-3.10237, 37.34588], [-3.10364, 37.3471], [-3.10724, 37.34687]] },
+        { "name": "Barafu Camp", "kind": "camp", "elevation_m": 4673, "lat": -3.09987, "lon": 37.37858, "verified": true, "via": [[-3.10794, 37.36083], [-3.10507, 37.36851], [-3.10354, 37.37081], [-3.10235, 37.37547], [-3.10257, 37.37806], [-3.10089, 37.37841], [-3.10154, 37.37906]] },
+        { "name": "Uhuru Peak", "kind": "summit", "elevation_m": 5895, "lat": -3.0758, "lon": 37.3533, "verified": true, "via": [[-3.09206, 37.37643], [-3.08784, 37.37109], [-3.07823, 37.36262], [-3.07906, 37.36158], [-3.07948, 37.35881]] }
+      ]
+    }
+  ]
+}
