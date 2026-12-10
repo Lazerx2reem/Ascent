@@ -95,3 +95,25 @@ def test_edit_climb_validates_and_is_owner_only():
 
     r = client.patch(f"/climbs/{climb['id']}", json={"grade": "V9"}, headers=other)
     assert r.status_code == 404
+
+
+def test_training_focus_round_trips_and_is_validated():
+    headers = _auth("profile-focus@example.com")
+    r = client.patch(
+        "/auth/me",
+        json={"training_focus": ["finger_strength", "steep_terrain", "finger_strength"]},
+        headers=headers,
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["training_focus"] == ["finger_strength", "steep_terrain"]  # de-duplicated
+    assert client.get("/auth/me", headers=headers).json()["training_focus"] == [
+        "finger_strength",
+        "steep_terrain",
+    ]
+
+    for bad in (["not_a_focus"], ["recovery"], ["mileage", "core_tension", "route_reading", "consistency"]):
+        r = client.patch("/auth/me", json={"training_focus": bad}, headers=headers)
+        assert r.status_code == 422, bad
+
+    r = client.patch("/auth/me", json={"training_focus": None}, headers=headers)
+    assert r.json()["training_focus"] is None
