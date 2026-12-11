@@ -1,25 +1,29 @@
-from dataclasses import asdict
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..auth import get_current_user
 from ..database import get_db
+from ..expedition.service import (
+    plan_detail_out,
+    plan_summary_out,
+    release_plan_from_stage,
+    unlink_plan_sessions,
+)
 from ..models import TrainingPlan, User
 from ..schemas import (
+    FocusAreaOut,
     TrainingPlanCreate,
     TrainingPlanDetailOut,
     TrainingPlanOut,
     WeaknessReportOut,
 )
-from ..training.plan import build_plan
+from ..training.plan import FOCUS_LIBRARY, SELECTABLE_FOCUS
+from ..training.service import create_plan_for_user
 from ..training.snapshot import build_snapshot
 from ..training.weaknesses import detect_weaknesses
 
 router = APIRouter(prefix="/training", tags=["training"])
-
-TITLE_LENGTH = 120
 
 
 def _get_owned_plan(plan_id: int, user: User, db: Session) -> TrainingPlan:
@@ -29,11 +33,6 @@ def _get_owned_plan(plan_id: int, user: User, db: Session) -> TrainingPlan:
             status_code=status.HTTP_404_NOT_FOUND, detail="Training plan not found"
         )
     return plan
-
-
-def _default_title(weeks: int, focus_areas: list[str]) -> str:
-    focus = ", ".join(area.lower() for area in focus_areas)
-    return f"{weeks}-week block — {focus}"[:TITLE_LENGTH]
 
 
 @router.get("/weaknesses", response_model=WeaknessReportOut)
@@ -46,17 +45,29 @@ def weaknesses(
     return WeaknessReportOut.model_validate(report)
 
 
+@router.get("/focus-areas", response_model=list[FocusAreaOut])
+def focus_areas(_: User = Depends(get_current_user)) -> list[FocusAreaOut]:
+    """What an athlete can ask a block to work on — the onboarding choices."""
+    return [
+        FocusAreaOut(
+            key=key, label=template.label, session_type=template.session_type, notes=template.notes
+        )
+        for key, template in FOCUS_LIBRARY.items()
+        if key in SELECTABLE_FOCUS
+    ]
+
+
 @router.get("/plans", response_model=list[TrainingPlanOut])
 def list_plans(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> list[TrainingPlan]:
+) -> list[TrainingPlanOut]:
     query = (
         select(TrainingPlan)
         .where(TrainingPlan.user_id == user.id)
         .order_by(TrainingPlan.created_at.desc(), TrainingPlan.id.desc())
     )
-    return list(db.scalars(query))
+    return [plan_summary_out(plan) for plan in db.scalars(query)]
 
 
 @router.post(
@@ -66,33 +77,14 @@ def create_plan(
     payload: TrainingPlanCreate,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> TrainingPlan:
-    """Generate a plan from the athlete's current weaknesses and store it.
-
-    The weaknesses are frozen into the row alongside the plan: regenerating the
-    reasoning later, from a logbook that has since moved on, would quietly
-    change what the plan was for.
-    """
-    report = detect_weaknesses(build_snapshot(user, db))
-    draft = build_plan(
-        report.weaknesses, weeks=payload.weeks, days_per_week=payload.days_per_week
+) -> TrainingPlanDetailOut:
+    """Generate a plan from the athlete's current weaknesses and store it."""
+    plan = create_plan_for_user(
+        user, db, weeks=payload.weeks, days_per_week=payload.days_per_week, title=payload.title
     )
-
-    plan = TrainingPlan(
-        user_id=user.id,
-        title=payload.title or _default_title(draft.weeks, draft.focus_areas),
-        weeks=draft.weeks,
-        days_per_week=draft.days_per_week,
-        summary=draft.summary,
-        focus_areas=draft.focus_areas,
-        cautions=draft.cautions,
-        sessions=[asdict(s) for s in draft.sessions],
-        weaknesses=[asdict(w) for w in report.weaknesses],
-    )
-    db.add(plan)
     db.commit()
     db.refresh(plan)
-    return plan
+    return plan_detail_out(plan, db)
 
 
 @router.get("/plans/{plan_id}", response_model=TrainingPlanDetailOut)
@@ -100,8 +92,8 @@ def get_plan(
     plan_id: int,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> TrainingPlan:
-    return _get_owned_plan(plan_id, user, db)
+) -> TrainingPlanDetailOut:
+    return plan_detail_out(_get_owned_plan(plan_id, user, db), db)
 
 
 @router.delete("/plans/{plan_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -111,5 +103,8 @@ def delete_plan(
     db: Session = Depends(get_db),
 ) -> None:
     plan = _get_owned_plan(plan_id, user, db)
+    # Refused while the plan is a stage of an active expedition.
+    release_plan_from_stage(plan, db)
+    unlink_plan_sessions(plan, db)
     db.delete(plan)
     db.commit()
