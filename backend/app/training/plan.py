@@ -10,6 +10,7 @@ logged training sessions, so a planned session can be logged as-is.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from .weaknesses import Weakness
@@ -185,6 +186,10 @@ FOCUS_LIBRARY: dict[str, FocusTemplate] = {
 # Used when nothing scores badly enough to be worth a dedicated block.
 MAINTENANCE_FOCUS = "mileage"
 
+# What an athlete may *ask* to work on. Recovery is a signal the detectors
+# raise, not a goal anyone picks, so it is excluded from the choosable set.
+SELECTABLE_FOCUS: frozenset[str] = frozenset(FOCUS_LIBRARY) - {"recovery"}
+
 
 def _clamp(value: int, lo: int, hi: int) -> int:
     return max(lo, min(hi, value))
@@ -199,9 +204,19 @@ def _sets_for(base: int, week: int, is_deload: bool, progressive: bool) -> int:
     return base + min(week - 1, 2)
 
 
-def _select_focus_areas(weaknesses: list[Weakness]) -> list[str]:
-    """Focus tags worth a dedicated session, weakest first, de-duplicated."""
+def _select_focus_areas(
+    weaknesses: list[Weakness], preferred: Sequence[str] = ()
+) -> list[str]:
+    """Focus tags worth a dedicated session, de-duplicated.
+
+    What the athlete asked for comes first, in their order, then detected
+    weaknesses weakest first. Unknown keys and "recovery" are ignored rather
+    than rejected — the API validates input, this just stays total.
+    """
     ordered: list[str] = []
+    for focus in preferred:
+        if focus in SELECTABLE_FOCUS and focus not in ordered:
+            ordered.append(focus)
     for w in sorted(weaknesses, key=lambda w: w.score):
         if w.severity == "low":
             continue
@@ -214,16 +229,21 @@ def build_plan(
     weaknesses: list[Weakness],
     weeks: int = DEFAULT_WEEKS,
     days_per_week: int = DEFAULT_DAYS,
+    preferred_focus: Sequence[str] | None = None,
 ) -> TrainingPlanDraft:
     """Turn ranked weaknesses into a periodized block.
 
     Inputs are clamped rather than validated — this is called with user-supplied
     numbers from the API, and a nonsense value should produce a sane plan.
+
+    `preferred_focus` is what the athlete said they want to improve. It leads
+    the block, which is what makes a first plan possible before there is any
+    logbook for the detectors to read.
     """
     weeks = _clamp(weeks, MIN_WEEKS, MAX_WEEKS)
     days_per_week = _clamp(days_per_week, MIN_DAYS, MAX_DAYS)
 
-    focus_areas = _select_focus_areas(weaknesses)
+    focus_areas = _select_focus_areas(weaknesses, preferred_focus or ())
     cautions = []
 
     # An overreaching signal overrides whatever else the plan wanted to do.

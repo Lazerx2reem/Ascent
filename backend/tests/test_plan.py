@@ -146,3 +146,57 @@ def test_every_focus_template_is_usable():
         assert plan.sessions[0].focus == focus
         assert plan.sessions[0].blocks
         assert template.label in plan.summary or template.label in plan.focus_areas
+
+
+# ---------- Preferred focus (onboarding questionnaire) ----------
+
+
+def test_preferred_focus_leads_the_plan():
+    plan = build_plan(
+        [_weakness("technique_feet", 30)],
+        preferred_focus=["finger_strength", "steep_terrain"],
+    )
+    assert plan.focus_areas == [
+        FOCUS_LIBRARY["finger_strength"].label,
+        FOCUS_LIBRARY["steep_terrain"].label,
+        FOCUS_LIBRARY["technique_feet"].label,
+    ]
+
+
+def test_preferred_focus_ignores_unknown_keys_recovery_and_duplicates():
+    plan = build_plan(
+        [], preferred_focus=["not_a_focus", "recovery", "core_tension", "core_tension"]
+    )
+    assert plan.focus_areas == [FOCUS_LIBRARY["core_tension"].label]
+
+
+def test_preferred_focus_is_capped_and_filled_from_weaknesses():
+    plan = build_plan(
+        [_weakness("mileage", 20), _weakness("slab_technique", 25)],
+        preferred_focus=["finger_strength", "steep_terrain"],
+    )
+    assert len(plan.focus_areas) == MAX_FOCUS_AREAS
+    assert plan.focus_areas == [
+        FOCUS_LIBRARY["finger_strength"].label,
+        FOCUS_LIBRARY["steep_terrain"].label,
+        FOCUS_LIBRARY["mileage"].label,  # the weakest detected area fills the last slot
+    ]
+
+
+def test_recovery_override_still_applies_with_preferred_focus():
+    plan = build_plan(
+        [_weakness("recovery", 20)], days_per_week=5, preferred_focus=["finger_strength"]
+    )
+    assert plan.days_per_week == RECOVERY_MAX_DAYS
+    assert plan.focus_areas[0] == FOCUS_LIBRARY["recovery"].label
+
+
+def test_an_empty_logbook_with_no_preference_still_gets_a_maintenance_block():
+    plan = build_plan([], preferred_focus=[])
+    assert plan.focus_areas == [FOCUS_LIBRARY["mileage"].label]
+
+
+def test_preferred_focus_is_deterministic():
+    first = build_plan([_weakness("mileage", 40)], preferred_focus=["steep_terrain"])
+    second = build_plan([_weakness("mileage", 40)], preferred_focus=["steep_terrain"])
+    assert first == second
