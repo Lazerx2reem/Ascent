@@ -21,3 +21,6 @@ backend/media/
 
 # OS / editor
 .DS_Store
+
+# Terrain build tool: downloaded source data
+tools/terrain/.cache/
