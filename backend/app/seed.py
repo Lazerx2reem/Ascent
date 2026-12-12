@@ -14,7 +14,7 @@ from sqlalchemy import select
 from .analysis.service import analyze_synthetic
 from .auth import hash_password
 from .database import SessionLocal
-from .models import Climb, TrainingSession, User, Video
+from .models import Climb, Expedition, TrainingSession, User, Video
 from .storage import new_storage_key
 
 DEMO_EMAIL = "demo@ascent.app"
@@ -58,6 +58,7 @@ def seed() -> None:
         if existing is not None:
             print(f"Demo user {DEMO_EMAIL} already exists - skipping climbs/sessions.")
             _seed_sample_videos(db, existing)
+            _seed_demo_expedition(db, existing)
             return
 
         user = User(
@@ -171,8 +172,61 @@ def seed() -> None:
             f"{climb_count} climbs and {session_count} sessions."
         )
         _seed_sample_videos(db, user)
+        _seed_demo_expedition(db, user)
     finally:
         db.close()
+
+
+# Session length by type when logging a planned session for the demo user.
+PLANNED_DURATIONS = {"gym": 90, "board": 75, "outdoor": 180, "hangboard": 45, "other": 45}
+
+
+def _seed_demo_expedition(db, user: User) -> None:
+    """A Mont Blanc expedition partway up, so the dashboard has a climber on it.
+
+    Stage 1 is fully logged (the Tête Rousse Hut is reached) and stage 2 is a
+    few sessions in. Skipped if the user already has any expedition, so
+    re-running the seed stays idempotent.
+    """
+    from .expedition.service import start_expedition, start_next_stage, sync_stage_for_plan
+
+    if db.scalar(select(Expedition).where(Expedition.user_id == user.id)) is not None:
+        return
+    if not user.training_focus:
+        user.training_focus = ["finger_strength", "steep_terrain"]
+        db.commit()
+
+    def log_slots(plan, planned: list[dict], first_day: date) -> None:
+        for i, planned_session in enumerate(planned):
+            db.add(
+                TrainingSession(
+                    user_id=user.id,
+                    session_date=first_day + timedelta(days=round(i * 2.3)),
+                    session_type=planned_session["session_type"],
+                    duration_minutes=PLANNED_DURATIONS.get(planned_session["session_type"], 60),
+                    rpe=random.randint(6, 8),
+                    notes=None,
+                    workout_details=planned_session["blocks"],
+                    plan_id=plan.id,
+                    plan_week=planned_session["week"],
+                    plan_day=planned_session["day"],
+                )
+            )
+        db.commit()
+        sync_stage_for_plan(plan.id, db)
+        db.commit()
+
+    today = date.today()
+    expedition = start_expedition(user, db, "mont_blanc", 4, 3)
+    first_block = expedition.stages[0].plan
+    log_slots(first_block, first_block.sessions, today - timedelta(days=56))
+    expedition = start_next_stage(user, db, 4, 3)
+    second_block = expedition.stages[1].plan
+    log_slots(second_block, second_block.sessions[:5], today - timedelta(days=27))
+    print(
+        f"Seeded a Mont Blanc expedition for {DEMO_EMAIL}: stage 1 complete, "
+        f"stage 2 at 5/{len(second_block.sessions)} sessions."
+    )
 
 
 # Three demo attempts spanning a range of movement quality, so the analysis
