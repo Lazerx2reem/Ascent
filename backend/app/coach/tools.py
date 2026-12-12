@@ -140,6 +140,17 @@ TOOL_DEFINITIONS: list[dict] = [
         },
     },
     {
+        "name": "get_expedition_status",
+        "description": (
+            "Where the athlete is on their expedition: the mountain, which camp "
+            "they are climbing to, how much of the current training block is "
+            "logged, and what is next. Call this when they ask about their "
+            "expedition, their mountain, their current block, or what session "
+            "to do next."
+        ),
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
         "name": "get_weaknesses",
         "description": (
             "The athlete's ranked weaknesses, weakest first, each with a 0-100 "
@@ -390,8 +401,56 @@ def _weaknesses(user: User, db: Session, args: dict) -> dict:
     }
 
 
+def _expedition_status(user: User, db: Session, args: dict) -> dict:
+    from ..expedition.service import expedition_out, latest_expedition
+
+    expedition = latest_expedition(user, db)
+    if expedition is None:
+        return {
+            "expedition": None,
+            "note": "No expedition yet — they can choose a mountain on the Expedition page.",
+        }
+    out = expedition_out(expedition, db)
+    active = next((s for s in out.stages if s.status == "active"), None)
+    block = None
+    if active is not None and active.plan is not None:
+        plan = active.plan
+        block = {
+            "weeks": plan.weeks,
+            "days_per_week": plan.days_per_week,
+            "focus_areas": plan.focus_areas,
+            "logged": plan.progress.logged,
+            "total": plan.progress.total,
+            "next_slot": plan.progress.next_slot.model_dump() if plan.progress.next_slot else None,
+            "remaining": [
+                {"week": s.week, "day": s.day, "title": s.title}
+                for s in plan.sessions
+                if s.logged is None
+            ][:10],
+        }
+    return {
+        "mountain": out.mountain.name,
+        "status": out.status,
+        "stage": active.index + 1 if active else out.mountain.stages,
+        "stages": out.mountain.stages,
+        "next_camp": active.to_point.name if active else None,
+        "next_camp_elevation_m": active.to_point.elevation_m if active else None,
+        "current_block": block,
+        "camps": [
+            {
+                "name": s.to_point.name,
+                "elevation_m": s.to_point.elevation_m,
+                "status": s.status,
+                "reached_on": s.reached_on.isoformat() if s.reached_on else None,
+            }
+            for s in out.stages
+        ],
+    }
+
+
 _DISPATCH = {
     "get_training_summary": _training_summary,
+    "get_expedition_status": _expedition_status,
     "get_weaknesses": _weaknesses,
     "get_recent_climbs": _recent_climbs,
     "get_grade_pyramid": _grade_pyramid,

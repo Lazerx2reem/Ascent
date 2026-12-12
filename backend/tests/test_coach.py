@@ -428,3 +428,56 @@ def test_long_titles_are_truncated():
     title = _derive_title("word " * 100)
     assert len(title) == TITLE_LENGTH
     assert title.endswith("…")
+
+
+def test_prompt_includes_training_focus_and_the_expedition_line():
+    from datetime import date as _date
+
+    from app.coach.prompt import build_system_prompt as _build
+
+    prompt = _build(
+        {
+            "display_name": "Sam",
+            "training_focus": ["Finger strength", "Steep terrain"],
+            "expedition": {
+                "mountain": "Everest",
+                "stage": 2,
+                "stages": 6,
+                "next_camp": "Camp 1",
+                "next_camp_elevation_m": 6065,
+                "block_started": True,
+                "logged": 3,
+                "total": 12,
+                "next_slot": {"week": 2, "day": 1, "title": "Finger strength"},
+            },
+        },
+        _date(2026, 10, 13),
+    )
+    assert "- Training focus: Finger strength, Steep terrain" in prompt
+    assert "- Expedition: Everest — stage 2 of 6, climbing to Camp 1 (6065 m)" in prompt
+    assert "3/12 sessions of this block logged; next up week 2 day 1: Finger strength" in prompt
+
+
+def test_prompt_says_when_the_next_block_is_not_started():
+    from datetime import date as _date
+
+    from app.coach.prompt import build_system_prompt as _build
+
+    prompt = _build(
+        {
+            "expedition": {
+                "mountain": "Matterhorn",
+                "stage": 2,
+                "stages": 3,
+                "next_camp": "Solvay Hut",
+                "next_camp_elevation_m": 4003,
+                "block_started": False,
+                "logged": 0,
+                "total": 0,
+                "next_slot": None,
+            }
+        },
+        _date(2026, 10, 13),
+    )
+    assert "Matterhorn — stage 2 of 3" in prompt
+    assert "next training block has not been started yet" in prompt

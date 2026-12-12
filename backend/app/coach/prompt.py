@@ -52,8 +52,28 @@ def _profile_lines(profile: dict) -> list[str]:
         ("Self-reported boulder range", profile.get("grade_range_boulder")),
         ("Self-reported route range", profile.get("grade_range_route")),
         ("Stated goals", profile.get("goals")),
+        ("Training focus", ", ".join(profile.get("training_focus") or [])),
     ]
-    return [f"- {label}: {value}" for label, value in fields if value]
+    lines = [f"- {label}: {value}" for label, value in fields if value]
+    expedition = profile.get("expedition")
+    if expedition:
+        lines.append(f"- Expedition: {_expedition_line(expedition)}")
+    return lines
+
+
+def _expedition_line(e: dict) -> str:
+    """One line on where they are on their mountain — only while one is under way."""
+    line = (
+        f"{e['mountain']} — stage {e['stage']} of {e['stages']}, climbing to "
+        f"{e['next_camp']} ({e['next_camp_elevation_m']} m)"
+    )
+    if not e.get("block_started"):
+        return line + "; the next training block has not been started yet"
+    line += f"; {e['logged']}/{e['total']} sessions of this block logged"
+    next_slot = e.get("next_slot")
+    if next_slot:
+        line += f"; next up week {next_slot['week']} day {next_slot['day']}: {next_slot['title']}"
+    return line
 
 
 def build_system_prompt(profile: dict, today: date) -> str:

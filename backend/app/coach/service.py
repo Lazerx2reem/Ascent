@@ -37,7 +37,12 @@ def _client():
     return anthropic.Anthropic()  # resolves ANTHROPIC_API_KEY itself
 
 
-def _profile(user: User) -> dict:
+def _profile(user: User, db: Session) -> dict:
+    # Imported here so the coach package doesn't depend on the training and
+    # expedition packages at import time — independent features sharing data.
+    from ..expedition.service import expedition_summary
+    from ..training.plan import FOCUS_LIBRARY
+
     return {
         "display_name": user.display_name,
         "climbing_style": user.climbing_style,
@@ -45,6 +50,10 @@ def _profile(user: User) -> dict:
         "grade_range_boulder": user.grade_range_boulder,
         "grade_range_route": user.grade_range_route,
         "goals": user.goals,
+        "training_focus": [
+            FOCUS_LIBRARY[key].label for key in (user.training_focus or []) if key in FOCUS_LIBRARY
+        ],
+        "expedition": expedition_summary(user, db),
     }
 
 
@@ -64,7 +73,7 @@ def stream_reply(user: User, db: Session, history: list[dict]) -> Iterator[dict]
     system = [
         {
             "type": "text",
-            "text": build_system_prompt(_profile(user), date.today()),
+            "text": build_system_prompt(_profile(user, db), date.today()),
             "cache_control": {"type": "ephemeral"},
         }
     ]
