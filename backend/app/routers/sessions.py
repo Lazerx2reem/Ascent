@@ -2,10 +2,12 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..auth import get_current_user
 from ..database import get_db
+from ..expedition.service import sync_stage_for_plan, validate_slot
 from ..models import TrainingSession, User
 from ..schemas import SessionCreate, SessionOut
 
@@ -51,9 +53,28 @@ def create_session(
     data = payload.model_dump()
     if data.get("workout_details") is not None:
         data["workout_details"] = [item for item in data["workout_details"]]
+    if data.get("plan_id") is not None:
+        validate_slot(user, db, data["plan_id"], data["plan_week"], data["plan_day"])
     session = TrainingSession(user_id=user.id, **data)
     db.add(session)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if data.get("plan_id") is None:
+            raise
+        # Something raced past validate_slot: another log of the same slot
+        # (the unique index) or a rebuild that deleted the plan (the foreign
+        # key). Re-checking now that it has committed says which.
+        validate_slot(user, db, data["plan_id"], data["plan_week"], data["plan_day"])
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="That planned session is already logged",
+        )
+    if session.plan_id is not None:
+        # Logging from a plan may complete an expedition stage.
+        sync_stage_for_plan(session.plan_id, db)
+        db.commit()
     db.refresh(session)
     return session
 
@@ -65,5 +86,10 @@ def delete_session(
     db: Session = Depends(get_db),
 ) -> None:
     session = _get_owned_session(session_id, user, db)
+    plan_id = session.plan_id
     db.delete(session)
     db.commit()
+    if plan_id is not None:
+        # Un-logging a slot can un-reach a camp.
+        sync_stage_for_plan(plan_id, db)
+        db.commit()
