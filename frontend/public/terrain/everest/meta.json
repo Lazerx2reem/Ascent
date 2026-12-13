@@ -1,0 +1,51 @@
+{
+  "format": 2,
+  "key": "everest",
+  "center": {
+    "lat": 27.98833,
+    "lon": 86.92528,
+    "x": 9676477.907,
+    "y": 3247502.549
+  },
+  "tiers": {
+    "peak": {
+      "size": 512,
+      "ground_width_m": 12000,
+      "mercator_width": 13589.369,
+      "min_m": 5112,
+      "max_m": 8738
+    },
+    "near": {
+      "size": 256,
+      "ground_width_m": 22942.394,
+      "mercator_width": 25981.056,
+      "min_m": 4229,
+      "max_m": 8729
+    },
+    "far": {
+      "size": 256,
+      "ground_width_m": 91769.578,
+      "mercator_width": 103924.222,
+      "min_m": 829,
+      "max_m": 8618
+    }
+  },
+  "summit": {
+    "grid_max_m": 8738,
+    "official_m": 8849
+  },
+  "elevation_sources": [
+    "cop_dem"
+  ],
+  "imagery": {
+    "source": "sentinel2",
+    "scenes": [
+      "S2B_45RVL_20210303_2_L2A",
+      "S2B_45RVM_20210303_2_L2A",
+      "S2B_45RWL_20210303_1_L2A",
+      "S2B_45RWM_20210303_1_L2A"
+    ],
+    "date": "2021-03-03"
+  },
+  "terrain_hash": "5714b72ec4d4ae1047eb66f64fabfc7f6712e191"
+}

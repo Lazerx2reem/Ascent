@@ -1,0 +1,51 @@
+{
+  "format": 2,
+  "key": "k2",
+  "center": {
+    "lat": 35.8825,
+    "lon": 76.51333,
+    "x": 8517424.934,
+    "y": 4284465.575
+  },
+  "tiers": {
+    "peak": {
+      "size": 512,
+      "ground_width_m": 10000,
+      "mercator_width": 12342.316,
+      "min_m": 4967,
+      "max_m": 8571
+    },
+    "near": {
+      "size": 256,
+      "ground_width_m": 35337.549,
+      "mercator_width": 43614.72,
+      "min_m": 3936,
+      "max_m": 8567
+    },
+    "far": {
+      "size": 256,
+      "ground_width_m": 100000,
+      "mercator_width": 123423.161,
+      "min_m": 3073,
+      "max_m": 8460
+    }
+  },
+  "summit": {
+    "grid_max_m": 8571,
+    "official_m": 8611
+  },
+  "elevation_sources": [
+    "cop_dem"
+  ],
+  "imagery": {
+    "source": "sentinel2",
+    "scenes": [
+      "S2C_43SEA_20250829_0_L2A",
+      "S2C_43SEV_20250829_0_L2A",
+      "S2C_43SFA_20250829_0_L2A",
+      "S2C_43SFV_20250829_0_L2A"
+    ],
+    "date": "2025-08-29"
+  },
+  "terrain_hash": "35a5032bd0db0437b79137fcc8f07b8b83fb7c5f"
+}

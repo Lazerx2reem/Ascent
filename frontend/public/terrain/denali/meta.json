@@ -1,0 +1,53 @@
+{
+  "format": 2,
+  "key": "denali",
+  "center": {
+    "lat": 63.06917,
+    "lon": -151.00639,
+    "x": -16809954.441,
+    "y": 9117231.675
+  },
+  "tiers": {
+    "peak": {
+      "size": 512,
+      "ground_width_m": 18000,
+      "mercator_width": 39742.6,
+      "min_m": 1568,
+      "max_m": 6178
+    },
+    "near": {
+      "size": 256,
+      "ground_width_m": 28800.0,
+      "mercator_width": 63588.16,
+      "min_m": 1181,
+      "max_m": 6176
+    },
+    "far": {
+      "size": 256,
+      "ground_width_m": 100000,
+      "mercator_width": 220792.221,
+      "min_m": 157,
+      "max_m": 6087
+    }
+  },
+  "summit": {
+    "grid_max_m": 6178,
+    "official_m": 6190
+  },
+  "elevation_sources": [
+    "cop_dem"
+  ],
+  "imagery": {
+    "source": "sentinel2",
+    "scenes": [
+      "S2A_5VNK_20190707_1_L2A",
+      "S2A_5VNL_20190707_1_L2A",
+      "S2A_5VPK_20190707_1_L2A",
+      "S2A_5VPL_20190707_1_L2A",
+      "S2A_6VUQ_20190707_1_L2A",
+      "S2A_6VUR_20190707_1_L2A"
+    ],
+    "date": "2019-07-07"
+  },
+  "terrain_hash": "8f5d88a44e6c47318cb0486c93a81167beb9e8b4"
+}

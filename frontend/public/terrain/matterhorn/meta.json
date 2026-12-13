@@ -1,0 +1,52 @@
+{
+  "format": 2,
+  "key": "matterhorn",
+  "center": {
+    "lat": 45.97639,
+    "lon": 7.65861,
+    "x": 852552.565,
+    "y": 5776566.508
+  },
+  "tiers": {
+    "peak": {
+      "size": 512,
+      "ground_width_m": 8000,
+      "mercator_width": 11511.541,
+      "min_m": 1908,
+      "max_m": 4473
+    },
+    "near": {
+      "size": 256,
+      "ground_width_m": 12800.0,
+      "mercator_width": 18418.466,
+      "min_m": 1617,
+      "max_m": 4461
+    },
+    "far": {
+      "size": 256,
+      "ground_width_m": 51200.0,
+      "mercator_width": 73673.863,
+      "min_m": 443,
+      "max_m": 4516
+    }
+  },
+  "summit": {
+    "grid_max_m": 4473,
+    "official_m": 4478
+  },
+  "elevation_sources": [
+    "swissalti3d",
+    "cop_dem"
+  ],
+  "imagery": {
+    "source": "sentinel2",
+    "scenes": [
+      "S2C_32TLR_20250717_0_L2A",
+      "S2C_32TLS_20250717_0_L2A",
+      "S2C_32TMR_20250717_0_L2A",
+      "S2C_32TMS_20250717_0_L2A"
+    ],
+    "date": "2025-07-17"
+  },
+  "terrain_hash": "4352044d42ce324a5e66014e94c8fd9490d62be7"
+}

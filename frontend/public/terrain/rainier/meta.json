@@ -1,0 +1,51 @@
+{
+  "format": 2,
+  "key": "rainier",
+  "center": {
+    "lat": 46.8528,
+    "lon": -121.7604,
+    "x": -13554305.727,
+    "y": 5918080.296
+  },
+  "tiers": {
+    "peak": {
+      "size": 512,
+      "ground_width_m": 16000,
+      "mercator_width": 23396.087,
+      "min_m": 972,
+      "max_m": 4389
+    },
+    "near": {
+      "size": 256,
+      "ground_width_m": 25600.0,
+      "mercator_width": 37433.739,
+      "min_m": 590,
+      "max_m": 4381
+    },
+    "far": {
+      "size": 256,
+      "ground_width_m": 100000,
+      "mercator_width": 146225.543,
+      "min_m": -6,
+      "max_m": 4350
+    }
+  },
+  "summit": {
+    "grid_max_m": 4389,
+    "official_m": 4391
+  },
+  "elevation_sources": [
+    "terrarium"
+  ],
+  "imagery": {
+    "source": "sentinel2",
+    "scenes": [
+      "S2A_10TES_20220815_0_L2A",
+      "S2A_10TET_20220815_0_L2A",
+      "S2A_10TFS_20220815_0_L2A",
+      "S2A_10TFT_20220815_0_L2A"
+    ],
+    "date": "2022-08-15"
+  },
+  "terrain_hash": "908d69a3340938342f2554b2df9fef077b9694a7"
+}

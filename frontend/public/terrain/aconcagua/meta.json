@@ -1,0 +1,51 @@
+{
+  "format": 2,
+  "key": "aconcagua",
+  "center": {
+    "lat": -32.65306,
+    "lon": -70.01167,
+    "x": -7793663.454,
+    "y": -3849343.507
+  },
+  "tiers": {
+    "peak": {
+      "size": 512,
+      "ground_width_m": 10000,
+      "mercator_width": 11877.146,
+      "min_m": 3789,
+      "max_m": 6916
+    },
+    "near": {
+      "size": 256,
+      "ground_width_m": 16000.0,
+      "mercator_width": 19003.434,
+      "min_m": 3571,
+      "max_m": 6915
+    },
+    "far": {
+      "size": 256,
+      "ground_width_m": 64000.0,
+      "mercator_width": 76013.736,
+      "min_m": 1286,
+      "max_m": 6843
+    }
+  },
+  "summit": {
+    "grid_max_m": 6916,
+    "official_m": 6961
+  },
+  "elevation_sources": [
+    "cop_dem"
+  ],
+  "imagery": {
+    "source": "sentinel2",
+    "scenes": [
+      "S2C_19HCD_20260102_0_L2A",
+      "S2C_19HCE_20260102_0_L2A",
+      "S2C_19HDD_20260102_0_L2A",
+      "S2C_19HDE_20260102_0_L2A"
+    ],
+    "date": "2026-01-02"
+  },
+  "terrain_hash": "a1a914991ac5405f26d2e9f2120b2c4e16700d5a"
+}

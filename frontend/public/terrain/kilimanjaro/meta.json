@@ -1,0 +1,51 @@
+{
+  "format": 2,
+  "key": "kilimanjaro",
+  "center": {
+    "lat": -3.0758,
+    "lon": 37.3533,
+    "x": 4158150.335,
+    "y": -342561.064
+  },
+  "tiers": {
+    "peak": {
+      "size": 512,
+      "ground_width_m": 26000,
+      "mercator_width": 26037.509,
+      "min_m": 1465,
+      "max_m": 5886
+    },
+    "near": {
+      "size": 256,
+      "ground_width_m": 41600.0,
+      "mercator_width": 41660.014,
+      "min_m": 1113,
+      "max_m": 5878
+    },
+    "far": {
+      "size": 256,
+      "ground_width_m": 100000,
+      "mercator_width": 100144.266,
+      "min_m": 692,
+      "max_m": 5852
+    }
+  },
+  "summit": {
+    "grid_max_m": 5886,
+    "official_m": 5895
+  },
+  "elevation_sources": [
+    "cop_dem"
+  ],
+  "imagery": {
+    "source": "sentinel2",
+    "scenes": [
+      "S2B_37MBS_20240914_0_L2A",
+      "S2B_37MBT_20240914_0_L2A",
+      "S2B_37MCS_20240914_0_L2A",
+      "S2B_37MCT_20240914_0_L2A"
+    ],
+    "date": "2024-09-14"
+  },
+  "terrain_hash": "3b4008016e8be558b22532682e46bf3292692075"
+}

@@ -1,0 +1,52 @@
+{
+  "format": 2,
+  "key": "mont_blanc",
+  "center": {
+    "lat": 45.83278,
+    "lon": 6.865,
+    "x": 764208.304,
+    "y": 5753592.472
+  },
+  "tiers": {
+    "peak": {
+      "size": 512,
+      "ground_width_m": 14000,
+      "mercator_width": 20093.151,
+      "min_m": 923,
+      "max_m": 4805
+    },
+    "near": {
+      "size": 256,
+      "ground_width_m": 22400.0,
+      "mercator_width": 32149.042,
+      "min_m": 584,
+      "max_m": 4798
+    },
+    "far": {
+      "size": 256,
+      "ground_width_m": 89600.0,
+      "mercator_width": 128596.166,
+      "min_m": 295,
+      "max_m": 4732
+    }
+  },
+  "summit": {
+    "grid_max_m": 4805,
+    "official_m": 4808
+  },
+  "elevation_sources": [
+    "ign_lidarhd",
+    "cop_dem"
+  ],
+  "imagery": {
+    "source": "sentinel2",
+    "scenes": [
+      "S2A_31TGL_20250808_0_L2A",
+      "S2A_31TGM_20250808_0_L2A",
+      "S2A_32TLR_20250808_1_L2A",
+      "S2A_32TLS_20250808_1_L2A"
+    ],
+    "date": "2025-08-08"
+  },
+  "terrain_hash": "b2107738176f70906bc07fa02514953222d4b9c8"
+}
