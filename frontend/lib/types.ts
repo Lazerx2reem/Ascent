@@ -7,6 +7,8 @@ export interface UserProfile {
   grade_range_boulder: string | null;
   grade_range_route: string | null;
   goals: string | null;
+  /** Plan-generator focus keys the athlete asked to work on (≤3). */
+  training_focus: string[] | null;
   created_at: string;
 }
 
@@ -51,10 +53,25 @@ export interface TrainingSession {
   rpe: number | null;
   notes: string | null;
   workout_details: WorkoutItem[] | null;
+  /** Set when the session was logged from a plan: the slot it fulfils. */
+  plan_id: number | null;
+  plan_week: number | null;
+  plan_day: number | null;
   created_at: string;
 }
 
-export type SessionCreate = Omit<TrainingSession, "id" | "created_at">;
+export interface SessionCreate {
+  session_date: string;
+  session_type: SessionType;
+  duration_minutes: number;
+  rpe: number | null;
+  notes: string | null;
+  workout_details: WorkoutItem[] | null;
+  /** All three or none — the API rejects a partial slot. */
+  plan_id?: number | null;
+  plan_week?: number | null;
+  plan_day?: number | null;
+}
 
 export interface PyramidEntry {
   grade: string;
@@ -208,6 +225,12 @@ export interface PlanBlock {
   sets: number;
 }
 
+/** The logbook session that fulfilled a planned slot. */
+export interface LoggedSlot {
+  session_id: number;
+  session_date: string;
+}
+
 export interface PlannedSession {
   week: number;
   day: number;
@@ -216,6 +239,30 @@ export interface PlannedSession {
   focus: string;
   blocks: PlanBlock[];
   notes: string;
+  logged?: LoggedSlot | null;
+}
+
+export interface NextSlot {
+  week: number;
+  day: number;
+  title: string;
+}
+
+export interface PlanProgress {
+  logged: number;
+  total: number;
+  fraction: number;
+  /** First unlogged slot in week/day order — what to do next. */
+  next_slot: NextSlot | null;
+}
+
+/** Which expedition stage a plan belongs to, when it does. */
+export interface PlanStage {
+  mountain_key: string;
+  mountain_name: string;
+  index: number;
+  /** False once that expedition is summited or abandoned. */
+  active: boolean;
 }
 
 export interface TrainingPlanSummary {
@@ -226,16 +273,139 @@ export interface TrainingPlanSummary {
   summary: string;
   focus_areas: string[];
   created_at: string;
+  expedition_stage: PlanStage | null;
 }
 
 export interface TrainingPlanDetail extends TrainingPlanSummary {
   cautions: string[];
   sessions: PlannedSession[];
   weaknesses: Weakness[];
+  progress: PlanProgress | null;
+}
+
+export interface FocusArea {
+  key: string;
+  label: string;
+  session_type: SessionType;
+  notes: string;
 }
 
 export interface PlanRequest {
   weeks?: number;
   days_per_week?: number;
   title?: string;
+}
+
+// ---------- Expeditions ----------
+
+export type PointKind = "start" | "camp" | "summit";
+
+export interface RoutePoint {
+  name: string;
+  kind: PointKind;
+  elevation_m: number;
+  lat: number;
+  lon: number;
+  /** False where the coordinate is an estimate rather than a surveyed point. */
+  verified: boolean;
+  /** [lat, lon] waypoints between the previous point and this one. Drawing only: progress ignores them. */
+  via: [number, number][];
+}
+
+/** The famous view. Field meanings are in tools/terrain/FORMAT.md. */
+export interface MountainView {
+  /** A real place the mountain is famous from: gives the camera's bearing and the caption. */
+  viewpoint: { name: string; lat: number; lon: number };
+  /** Horizontal distance of the camera from the summit, on the viewpoint's bearing. */
+  distance_km: number;
+  camera_elevation_m: number;
+  target_elevation_m: number;
+  frame_width_km: number;
+  frame_height_km: number;
+  /** azimuth_deg is the compass bearing the light comes from. */
+  sun: { azimuth_deg: number; elevation_deg: number };
+  height_scale: number;
+  peak_extent_km: number;
+}
+
+export interface Mountain {
+  key: string;
+  name: string;
+  range: string;
+  country: string;
+  summit_elevation_m: number;
+  route_name: string;
+  /** Route points minus one: stage i runs from point i to point i + 1. */
+  stages: number;
+  route_points: RoutePoint[];
+  sources: string[];
+  attribution: string[];
+  view: MountainView;
+}
+
+export type StageStatus = "complete" | "active" | "locked";
+export type ExpeditionStatus = "active" | "summited" | "abandoned";
+
+export interface StagePlan extends TrainingPlanSummary {
+  cautions: string[];
+  sessions: PlannedSession[];
+  progress: PlanProgress;
+}
+
+export interface ExpeditionStage {
+  index: number;
+  from_point: RoutePoint;
+  to_point: RoutePoint;
+  status: StageStatus;
+  plan: StagePlan | null;
+  started_at: string | null;
+  completed_at: string | null;
+  /** Logbook date the camp was reached: the last session of the block. */
+  reached_on: string | null;
+}
+
+/** Where the climber marker sits: a fraction along one route segment. */
+export interface ExpeditionPosition {
+  segment_index: number;
+  fraction: number;
+  elevation_m: number;
+}
+
+export interface ExpeditionProgress {
+  stages_complete: number;
+  stages_total: number;
+  overall: number;
+}
+
+export interface Expedition {
+  id: number;
+  mountain: Mountain;
+  status: ExpeditionStatus;
+  started_at: string;
+  completed_at: string | null;
+  current_stage_index: number | null;
+  position: ExpeditionPosition;
+  progress: ExpeditionProgress;
+  stages: ExpeditionStage[];
+}
+
+export interface ExpeditionSummary {
+  id: number;
+  mountain_key: string;
+  mountain_name: string;
+  status: ExpeditionStatus;
+  started_at: string;
+  completed_at: string | null;
+  stages_complete: number;
+  stages_total: number;
+}
+
+/** Shape of one expedition block: 3-5 weeks, 2-5 sessions a week. */
+export interface StageStart {
+  weeks: number;
+  days_per_week: number;
+}
+
+export interface ExpeditionCreate extends StageStart {
+  mountain_key: string;
 }

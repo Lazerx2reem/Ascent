@@ -37,6 +37,8 @@ export const SESSION_TYPE_STYLES: Record<SessionType, string> = {
 
 export const PLAN_WEEK_OPTIONS = [3, 4, 6, 8];
 export const PLAN_DAY_OPTIONS = [2, 3, 4, 5];
+/** An expedition stage is a 3-5 week block — long enough to adapt, short enough to finish. */
+export const EXPEDITION_WEEK_OPTIONS = [3, 4, 5];
 
 /** Group a plan's sessions by week, preserving day order. */
 export function byWeek<T extends { week: number }>(sessions: T[]): [number, T[]][] {

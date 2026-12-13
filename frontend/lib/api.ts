@@ -7,8 +7,14 @@ import type {
   CoachStreamEvent,
   Conversation,
   ConversationDetail,
+  Expedition,
+  ExpeditionCreate,
+  ExpeditionSummary,
+  FocusArea,
+  Mountain,
   PlanRequest,
   ProfileUpdate,
+  StageStart,
   ProgressPoint,
   PyramidEntry,
   SessionCreate,
@@ -259,4 +265,26 @@ export const api = {
     }),
   deletePlan: (id: number) =>
     request<void>(`/training/plans/${id}`, { method: "DELETE" }),
+  /** What a block can be asked to work on — the onboarding choices. */
+  focusAreas: () => request<FocusArea[]>("/training/focus-areas"),
+
+  listMountains: () => request<Mountain[]>("/expeditions/mountains"),
+  listExpeditions: () => request<ExpeditionSummary[]>("/expeditions"),
+  /** The latest expedition of any status, or null when there has never been one. */
+  currentExpedition: () => request<Expedition | null>("/expeditions/current"),
+  startExpedition: (body: ExpeditionCreate) =>
+    request<Expedition>("/expeditions", { method: "POST", body: JSON.stringify(body) }),
+  /** Begin the next block once the current camp is reached. */
+  startNextStage: (body: StageStart) =>
+    request<Expedition>("/expeditions/current/stages/next", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  /** Change the current block's shape — only before anything is logged against it. */
+  rebuildCurrentStage: (body: StageStart) =>
+    request<Expedition>("/expeditions/current/stages/current/rebuild", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  abandonExpedition: () => request<void>("/expeditions/current", { method: "DELETE" }),
 };
