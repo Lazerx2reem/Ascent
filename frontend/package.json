@@ -6,17 +6,24 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "terrain": "../tools/terrain/.venv/bin/python -I ../tools/terrain/build.py",
+    "terrain:check": "node scripts/check-terrain.mjs",
+    "terrain:thumbs": "node scripts/capture-thumbs.mjs"
   },
   "dependencies": {
-    "next": "15.1.6",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.1",
+    "next": "15.5.27",
+    "react": "~19.2.8",
+    "react-dom": "~19.2.8",
+    "three": "0.186.1"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "0.186.0",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
