@@ -34,6 +34,18 @@ export function formatTimestamp(iso: string): string {
   return `${parsed.getDate()} ${MONTHS[parsed.getMonth()]} ${parsed.getFullYear()}`;
 }
 
+/**
+ * Today as the viewer's local calendar date, "YYYY-MM-DD", for date inputs.
+ *
+ * `toISOString()` would give the UTC day, which is already tomorrow during a
+ * US evening and still yesterday during an Asian morning.
+ */
+export function todayIso(now = new Date()): string {
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${m}-${d}`;
+}
+
 /** Same, without the year — for dates already scoped to a known period. */
 export function formatDayMonth(iso: string): string {
   const [, m, d] = iso.slice(0, 10).split("-").map(Number);

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, ReactNode, useState } from "react";
+import { todayIso } from "@/lib/format";
 import { V_SCALE, YDS } from "@/lib/grades";
 import type { Climb, ClimbCreate, ClimbType, SendType, WallAngle } from "@/lib/types";
 
@@ -34,7 +35,7 @@ export default function ClimbForm({
   const [attempts, setAttempts] = useState(initial?.attempt_count ?? 1);
   const [location, setLocation] = useState(initial?.location ?? "");
   const [climbedOn, setClimbedOn] = useState(
-    () => initial?.climbed_on ?? new Date().toISOString().slice(0, 10)
+    () => initial?.climbed_on ?? todayIso()
   );
   const [notes, setNotes] = useState(initial?.notes ?? "");
 
