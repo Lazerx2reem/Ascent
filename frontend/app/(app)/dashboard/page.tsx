@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import EmptyState from "@/components/EmptyState";
+import ExpeditionHero from "@/components/expedition/ExpeditionHero";
 import HBarChart from "@/components/HBarChart";
 import MonthlySends from "@/components/MonthlySends";
 import PageHeader from "@/components/PageHeader";
@@ -58,6 +59,10 @@ export default function DashboardPage() {
         title="Dashboard"
         description="Your climbing at a glance — what you've sent, how often you're training, and where the volume is going."
       />
+
+      <div className="mt-5">
+        <ExpeditionHero />
+      </div>
 
       {summary === null && (
         <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
