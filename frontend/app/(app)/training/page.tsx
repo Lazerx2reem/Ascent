@@ -7,20 +7,24 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import IconButton from "@/components/IconButton";
 import PageHeader from "@/components/PageHeader";
+import PlannedSessionCard from "@/components/PlannedSessionCard";
+import SessionForm from "@/components/SessionForm";
 import { Skeleton } from "@/components/Skeleton";
 import { formatTimestamp } from "@/lib/format";
 import { api, ApiError } from "@/lib/api";
-import {
-  byWeek,
-  PLAN_DAY_OPTIONS,
-  PLAN_WEEK_OPTIONS,
-  SESSION_TYPE_STYLES,
-} from "@/lib/training";
+import { plannedToSessionInitial } from "@/lib/mountains";
+import { byWeek, PLAN_DAY_OPTIONS, PLAN_WEEK_OPTIONS } from "@/lib/training";
 import type {
+  SessionCreate,
   TrainingPlanDetail,
   TrainingPlanSummary,
   WeaknessReport,
 } from "@/lib/types";
+
+interface Slot {
+  week: number;
+  day: number;
+}
 
 export default function TrainingPage() {
   const confirm = useConfirm();
@@ -31,6 +35,9 @@ export default function TrainingPage() {
   const [days, setDays] = useState(3);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Which planned session has its log form open — one at a time.
+  const [openSlot, setOpenSlot] = useState<Slot | null>(null);
+  const [logging, setLogging] = useState(false);
 
   useEffect(() => {
     api.weaknesses().then(setReport).catch((e) => setError(e.message));
@@ -45,6 +52,7 @@ export default function TrainingPage() {
 
   async function selectPlan(id: number) {
     setError(null);
+    setOpenSlot(null);
     setPlan(await api.getPlan(id));
   }
 
@@ -54,6 +62,7 @@ export default function TrainingPage() {
     try {
       const created = await api.createPlan({ weeks, days_per_week: days });
       setPlan(created);
+      setOpenSlot(null);
       setPlans(await api.listPlans());
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not build a plan");
@@ -70,7 +79,13 @@ export default function TrainingPage() {
       danger: true,
     });
     if (!ok) return;
-    await api.deletePlan(id);
+    try {
+      await api.deletePlan(id);
+    } catch (err) {
+      // The API refuses to delete the block an active expedition stage runs on.
+      setError(err instanceof ApiError ? err.message : "Could not delete the plan");
+      return;
+    }
     const remaining = plans.filter((p) => p.id !== id);
     setPlans(remaining);
     if (plan?.id === id) {
@@ -79,7 +94,30 @@ export default function TrainingPage() {
     }
   }
 
+  async function onLogSession(planId: number, values: SessionCreate) {
+    setLogging(true);
+    setError(null);
+    try {
+      await api.createSession(values);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not log the session");
+      setLogging(false);
+      return;
+    }
+    // Saved: close the form even if the refetch fails, so it can't be re-sent.
+    setOpenSlot(null);
+    try {
+      // Refetch rather than patch: the slot's logged state comes from the API.
+      setPlan(await api.getPlan(planId));
+    } catch {
+      setError("Session saved, but the plan couldn't refresh — reload the page to see it.");
+    } finally {
+      setLogging(false);
+    }
+  }
+
   const weaknesses = report?.weaknesses ?? [];
+  const nextSlot = plan?.progress?.next_slot ?? null;
 
   return (
     <div>
@@ -191,13 +229,20 @@ export default function TrainingPage() {
                     <button onClick={() => void selectPlan(p.id)} className="font-medium">
                       {p.title}
                     </button>
-                    <IconButton
-                      icon="trash"
-                      label={`Delete ${p.title}`}
-                      onClick={() => void onDelete(p.id)}
-                      tone="danger"
-                      className="-mr-1.5 h-6 w-6"
-                    />
+                    {p.expedition_stage && (
+                      <span className="badge bg-lake-100 text-lake-800">
+                        Expedition · Stage {p.expedition_stage.index + 1}
+                      </span>
+                    )}
+                    {!p.expedition_stage?.active && (
+                      <IconButton
+                        icon="trash"
+                        label={`Delete ${p.title}`}
+                        onClick={() => void onDelete(p.id)}
+                        tone="danger"
+                        className="-mr-1.5 h-6 w-6"
+                      />
+                    )}
                   </span>
                 ))}
               </div>
@@ -214,11 +259,31 @@ export default function TrainingPage() {
             <div className="card p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-semibold text-ink">{plan.title}</h2>
-                <span className="text-xs text-steel-500">
-                  {formatTimestamp(plan.created_at)}
+                <span className="flex items-center gap-2 text-xs text-steel-500">
+                  {plan.progress && (
+                    <span className="font-medium tabular-nums text-steel-600">
+                      {plan.progress.logged}/{plan.progress.total} logged
+                    </span>
+                  )}
+                  <span>{formatTimestamp(plan.created_at)}</span>
                 </span>
               </div>
               <p className="mt-1 text-sm text-steel-600">{plan.summary}</p>
+              {plan.expedition_stage ? (
+                <p className="mt-2 text-xs">
+                  <Link
+                    href="/expedition"
+                    className="font-medium text-lake-700 hover:underline"
+                  >
+                    Part of your {plan.expedition_stage.mountain_name} expedition →
+                  </Link>
+                </p>
+              ) : (
+                <p className="mt-2 text-xs text-steel-400">
+                  Free-standing block — logging these sessions doesn&apos;t move your
+                  expedition climber.
+                </p>
+              )}
 
               {plan.cautions.map((caution) => (
                 <p
@@ -237,38 +302,37 @@ export default function TrainingPage() {
                       {week === plan.weeks && plan.weeks >= 4 && " · deload"}
                     </p>
                     <div className="mt-2 space-y-2">
-                      {sessions.map((session) => (
-                        <div
-                          key={`${session.week}-${session.day}`}
-                          className="rounded-xl border border-steel-200 p-3"
-                        >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold text-ink">
-                              Day {session.day} · {session.title}
-                            </span>
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                                SESSION_TYPE_STYLES[session.session_type]
-                              }`}
-                            >
-                              {session.session_type}
-                            </span>
-                          </div>
-                          <ul className="mt-2 space-y-1">
-                            {session.blocks.map((block) => (
-                              <li key={block.exercise} className="text-sm text-steel-600">
-                                <span className="font-medium text-steel-700">
-                                  {block.sets}×
-                                </span>{" "}
-                                {block.exercise} — {block.detail}
-                              </li>
-                            ))}
-                          </ul>
-                          {session.notes && (
-                            <p className="mt-2 text-xs text-steel-500">{session.notes}</p>
-                          )}
-                        </div>
-                      ))}
+                      {sessions.map((session) => {
+                        const isOpen =
+                          openSlot?.week === session.week && openSlot.day === session.day;
+                        return (
+                          <PlannedSessionCard
+                            key={`${session.week}-${session.day}`}
+                            session={session}
+                            logged={session.logged}
+                            busy={logging}
+                            highlight={
+                              nextSlot?.week === session.week && nextSlot.day === session.day
+                            }
+                            onLog={
+                              isOpen
+                                ? undefined
+                                : () => setOpenSlot({ week: session.week, day: session.day })
+                            }
+                          >
+                            {isOpen && (
+                              <SessionForm
+                                initial={plannedToSessionInitial(plan.id, session)}
+                                submitLabel="Log session"
+                                busy={logging}
+                                heading={`Log: ${session.title}`}
+                                onSubmit={(values) => void onLogSession(plan.id, values)}
+                                onCancel={() => setOpenSlot(null)}
+                              />
+                            )}
+                          </PlannedSessionCard>
+                        );
+                      })}
                     </div>
                   </div>
                 ))}

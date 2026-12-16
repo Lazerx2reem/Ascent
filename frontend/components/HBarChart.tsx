@@ -18,11 +18,17 @@ export interface HBarDatum {
 export default function HBarChart({
   data,
   ariaLabel,
+  max: fixedMax,
+  format = String,
 }: {
   data: HBarDatum[];
   ariaLabel: string;
+  /** Pin the scale, so two charts side by side share one axis. */
+  max?: number;
+  /** Renders the value riding the bar tip. */
+  format?: (value: number) => string;
 }) {
-  const max = Math.max(...data.map((d) => d.value), 1);
+  const max = fixedMax ?? Math.max(...data.map((d) => d.value), 1);
   const [drawn, setDrawn] = useState(false);
 
   // Paint once at zero width, then let the CSS transition carry it out.
@@ -40,7 +46,9 @@ export default function HBarChart({
             <span className="w-12 shrink-0 text-right text-xs font-semibold text-steel-500 transition-colors group-hover:text-steel-700">
               {label}
             </span>
-            <div className="relative h-5 flex-1">
+            {/* The right padding is the full bar's value: without it, "3/3" at
+                100% rides off the end of the card on a phone. */}
+            <div className="relative h-5 flex-1 mr-10">
               {/* Track — gives the row a floor to read against. */}
               <div className="absolute inset-y-0.5 inset-x-0 rounded bg-steel-50" />
               <div
@@ -55,7 +63,7 @@ export default function HBarChart({
                 className="absolute inset-y-0 flex items-center pl-2 text-xs font-semibold tabular-nums text-steel-600 transition-[left] duration-700 ease-out"
                 style={{ left: `${pct}%`, transitionDelay: `${i * 45}ms` }}
               >
-                {value}
+                {format(value)}
               </span>
             </div>
           </div>
