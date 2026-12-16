@@ -18,7 +18,8 @@ AI-powered video analysis of climbing attempts.
 - [x] **Phase 2** — video upload + pose-analysis pipeline
 - [x] **Phase 3** — AI coach chat
 - [x] **Phase 4** — weakness detection + training plan generator
-- [ ] **Phase 5** — stretch features (board import, conditions, community feed)
+- [x] **Phase 5a** — expeditions: 3D mountains that track your training
+- [ ] **Phase 5b** — stretch features (board import, conditions, community feed)
 
 ## Quickstart
 
@@ -152,6 +153,66 @@ weaknesses through a `get_weaknesses` tool, so chat and plan agree.
 ```bash
 cd backend && .venv/bin/pytest tests/test_weaknesses.py tests/test_plan.py
 ```
+
+## Expeditions (phase 5a)
+
+On first sign-up you choose a real mountain — Everest, K2, Mont Blanc,
+Matterhorn, Denali, Rainier, Aconcagua or Kilimanjaro — and answer a few
+questions about what you want to improve and how often you can train. That
+seeds your first training block. Each block is a 3–5 week **stage** of the
+expedition; log every planned session of the block (the **Log this session**
+button pre-fills the form and links the logbook entry to its slot) and you
+reach the next camp. The climber on the 3D mountain moves along the route in
+proportion to what you've logged, so a half-finished block puts you halfway to
+the camp. Finish the last block and you've summited; then pick the next peak.
+
+Everything is derived from the logbook: a stage is complete when every slot of
+its plan has a session logged against it, and deleting a linked session un-logs
+the slot. The one-active-expedition rule, the camp structure, the summit, and
+the coach's "Expedition" context all come from `backend/app/expedition/`.
+Abandoning keeps the blocks and sessions; only the expedition moves to history.
+
+```bash
+cd backend && .venv/bin/pytest tests/test_expeditions_api.py tests/test_registry.py
+```
+
+### The mountains
+
+Each mountain is real terrain with satellite colour, opened on the view it is
+famous for (the Matterhorn from Zermatt, Everest from Kala Patthar). Route,
+camps, famous view and credits live in `backend/app/expedition/mountains.json`,
+the single source of truth; the API serves it at `GET /expeditions/mountains`.
+
+| Data | Source |
+| --- | --- |
+| Heights | swissALTI3D (Matterhorn), IGN LiDAR HD (Mont Blanc), USGS 3DEP (Rainier), Copernicus GLO-30 (the rest) |
+| Colour | Sentinel-2, one clear day per mountain |
+| Route and camps | OpenStreetMap, except the Matterhorn's |
+
+The finished files are in `frontend/public/terrain/<key>/` (about 12 MB for all
+eight; a visitor downloads only the mountains they open), so running or building
+the app never touches the network for them. You need the Python tool only to
+change a mountain:
+
+```bash
+cd tools/terrain                # one-time setup
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+cd ../../frontend
+npm run terrain -- --only k2    # download the sources and rebuild one mountain
+npm run terrain:check           # offline: files exist and match the registry
+```
+
+Rebuild a mountain after editing its route points, summit height or
+`peak_extent_km`; `terrain:check` says when one is stale. Camera and sun changes
+need no rebuild. The file format and the meaning of every `view` field are in
+`tools/terrain/FORMAT.md`; the source and satellite date chosen for each mountain
+are in `tools/terrain/sources.json`.
+
+Camp coordinates marked `verified: false` are estimates; markers snap to the
+terrain, and labels always show the official elevation. The free global data is
+about 30 m per point, so Everest, K2, Denali, Aconcagua and Kilimanjaro are
+softer up close than the Matterhorn.
 
 ## Configuration
 
