@@ -47,6 +47,16 @@ const PATHS = {
   flame: [
     "M12 21c3.6 0 6-2.3 6-5.5 0-3.9-3.6-5.6-3.6-9.2 0 0-2.6 1.2-2.6 4.3 0 1.6-1 2.2-1.7 1.5-.6-.6-.7-1.8-.7-1.8S7 12.1 7 15.5C7 18.7 8.4 21 12 21z",
   ],
+  chevronLeft: ["M14.5 6.5L9 12l5.5 5.5"],
+  chevronRight: ["M9.5 6.5L15 12l-5.5 5.5"],
+  flag: ["M6 21V4.5", "M6 4.5h11.5l-2 4 2 4H6"],
+  check: ["M5.5 12.5l4 4 9-9"],
+  // Three filled-looking dots: tiny closed circles under a round stroke.
+  more: [
+    "M5.5 12.9a.9.9 0 100-1.8.9.9 0 000 1.8z",
+    "M12 12.9a.9.9 0 100-1.8.9.9 0 000 1.8z",
+    "M18.5 12.9a.9.9 0 100-1.8.9.9 0 000 1.8z",
+  ],
 } as const;
 
 export type IconName = keyof typeof PATHS;

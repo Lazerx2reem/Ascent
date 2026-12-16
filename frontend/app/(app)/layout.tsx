@@ -1,21 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ConfirmProvider } from "@/components/ConfirmDialog";
-import Icon, { type IconName } from "@/components/Icon";
+import AppNav from "@/components/AppNav";
 import Logo from "@/components/Logo";
 import { clearToken, getToken } from "@/lib/token";
-
-const NAV_LINKS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
-  { href: "/logbook", label: "Logbook", icon: "logbook" },
-  { href: "/sessions", label: "Sessions", icon: "sessions" },
-  { href: "/videos", label: "Analysis", icon: "analysis" },
-  { href: "/training", label: "Training", icon: "training" },
-  { href: "/coach", label: "Coach", icon: "coach" },
-];
 
 export default function AppLayout({
   children,
@@ -46,66 +36,30 @@ export default function AppLayout({
   return (
     <ConfirmProvider>
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-steel-200/70 bg-white/70 backdrop-blur-xl">
-        <nav className="mx-auto flex max-w-5xl items-center gap-4 px-4 py-2.5">
-          <Link
-            href="/dashboard"
-            className="group flex shrink-0 items-center gap-2.5 rounded-lg pr-1"
-          >
-            <Logo className="h-7 w-7 transition-transform duration-300 group-hover:-translate-y-0.5" />
-            <span className="text-lg font-bold tracking-tight text-ink">Ascent</span>
-          </Link>
+      {/* Below lg the tab bar is the second nav in tab order, so give
+          keyboard users a way straight past both. */}
+      <a
+        href="#main"
+        className="sr-only z-40 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-lake-700 shadow-lift focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Skip to content
+      </a>
+      <AppNav
+        onLogout={() => {
+          clearToken();
+          router.replace("/login");
+        }}
+      />
 
-          {/* Scrolls on narrow screens rather than wrapping the header. */}
-          <div className="-mx-1 flex flex-1 gap-0.5 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {NAV_LINKS.map(({ href, label, icon }) => {
-              const active = pathname.startsWith(href);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-all duration-200 ${
-                    active
-                      ? "bg-gradient-to-b from-lake-500 to-lake-600 text-white shadow-sm"
-                      : "text-steel-500 hover:bg-steel-100 hover:text-steel-700"
-                  }`}
-                >
-                  <Icon name={icon} className="h-4 w-4" />
-                  <span className="hidden sm:inline">{label}</span>
-                </Link>
-              );
-            })}
-          </div>
-
-          <Link
-            href="/profile"
-            aria-current={pathname.startsWith("/profile") ? "page" : undefined}
-            className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${
-              pathname.startsWith("/profile")
-                ? "bg-steel-100 text-ink"
-                : "text-steel-500 hover:bg-steel-100 hover:text-steel-700"
-            }`}
-          >
-            <Icon name="user" className="h-4 w-4" />
-            <span className="hidden md:inline">Profile</span>
-          </Link>
-
-          <button
-            onClick={() => {
-              clearToken();
-              router.replace("/login");
-            }}
-            className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-steel-500 transition-colors hover:bg-steel-100 hover:text-steel-700"
-          >
-            <Icon name="logout" className="h-4 w-4" />
-            <span className="hidden md:inline">Log out</span>
-          </button>
-        </nav>
-      </header>
-
-      {/* Keyed on the route so each navigation settles in rather than snapping. */}
-      <main key={pathname} className="mx-auto max-w-5xl animate-fade-up px-4 py-8">
+      {/* Keyed on the route so each navigation settles in rather than
+          snapping. Bottom padding clears the phone tab bar and the home
+          indicator, so the bar never sits over a last card or form button. */}
+      <main
+        key={pathname}
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl animate-fade-up pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:pt-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] outline-none lg:pb-8"
+      >
         {children}
       </main>
     </div>

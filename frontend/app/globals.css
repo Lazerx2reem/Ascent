@@ -22,6 +22,17 @@
       radial-gradient(760px 460px at 88% 0%, rgba(196, 220, 218, 0.45), transparent 64%);
   }
 
+  /* Keyboard focus and in-page jumps stop clear of the sticky header and,
+     below lg, the fixed tab bar, instead of landing underneath them. */
+  html {
+    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top));
+  }
+  @media (max-width: 1023.98px) {
+    html {
+      scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
   ::selection {
     @apply bg-lake-200 text-ink;
   }
