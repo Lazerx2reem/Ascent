@@ -1,14 +1,15 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import EmptyState from "@/components/EmptyState";
 import IconButton from "@/components/IconButton";
 import PageHeader from "@/components/PageHeader";
+import SessionForm from "@/components/SessionForm";
 import { SkeletonRows } from "@/components/Skeleton";
 import { formatDate } from "@/lib/format";
 import { api, ApiError } from "@/lib/api";
-import type { SessionType, TrainingSession, WorkoutItem } from "@/lib/types";
+import type { SessionCreate, SessionType, TrainingSession } from "@/lib/types";
 
 const TYPE_LABELS: Record<SessionType, string> = {
   gym: "Gym",
@@ -18,51 +19,23 @@ const TYPE_LABELS: Record<SessionType, string> = {
   other: "Other",
 };
 
-const inputCls = "field";
-
 export default function SessionsPage() {
   const confirm = useConfirm();
   const [sessions, setSessions] = useState<TrainingSession[] | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Form state
-  const [sessionDate, setSessionDate] = useState(() =>
-    new Date().toISOString().slice(0, 10)
-  );
-  const [sessionType, setSessionType] = useState<SessionType>("gym");
-  const [duration, setDuration] = useState(90);
-  const [rpe, setRpe] = useState(6);
-  const [notes, setNotes] = useState("");
-  const [workout, setWorkout] = useState<WorkoutItem[]>([]);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api.listSessions().then(setSessions).catch((e) => setError(String(e.message)));
   }, []);
 
-  function updateWorkoutItem(index: number, patch: Partial<WorkoutItem>) {
-    setWorkout((items) =>
-      items.map((item, i) => (i === index ? { ...item, ...patch } : item))
-    );
-  }
-
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function onSubmit(values: SessionCreate) {
     setBusy(true);
     setError(null);
     try {
-      const created = await api.createSession({
-        session_date: sessionDate,
-        session_type: sessionType,
-        duration_minutes: duration,
-        rpe,
-        notes: notes || null,
-        workout_details: workout.length > 0 ? workout : null,
-      });
+      const created = await api.createSession(values);
       setSessions((prev) => [created, ...(prev ?? [])]);
-      setNotes("");
-      setWorkout([]);
       setShowForm(false);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong");
@@ -71,16 +44,19 @@ export default function SessionsPage() {
     }
   }
 
-  async function onDelete(id: number) {
+  async function onDelete(session: TrainingSession) {
     const ok = await confirm({
       title: "Delete this session?",
-      body: "It stops counting toward your volume, consistency, and load.",
+      body:
+        session.plan_id != null
+          ? `This session is logged against Week ${session.plan_week} · Day ${session.plan_day} of a training block. Deleting it un-logs that slot and moves your climber back.`
+          : "It stops counting toward your volume, consistency, and load.",
       confirmLabel: "Delete session",
       danger: true,
     });
     if (!ok) return;
-    await api.deleteSession(id);
-    setSessions((prev) => (prev ?? []).filter((s) => s.id !== id));
+    await api.deleteSession(session.id);
+    setSessions((prev) => (prev ?? []).filter((s) => s.id !== session.id));
   }
 
   return (
@@ -102,121 +78,11 @@ export default function SessionsPage() {
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
       {showForm && (
-        <form
-          onSubmit={onSubmit}
-          className="card mt-4 grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          <label className="block">
-            <span className="label">Date</span>
-            <input
-              type="date"
-              required
-              value={sessionDate}
-              onChange={(e) => setSessionDate(e.target.value)}
-              className={inputCls}
-            />
-          </label>
-          <label className="block">
-            <span className="label">Type</span>
-            <select
-              value={sessionType}
-              onChange={(e) => setSessionType(e.target.value as SessionType)}
-              className={inputCls}
-            >
-              {Object.entries(TYPE_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="label">Duration (min)</span>
-            <input
-              type="number"
-              min={1}
-              value={duration}
-              onChange={(e) => setDuration(Number(e.target.value))}
-              className={inputCls}
-            />
-          </label>
-          <label className="block">
-            <span className="label">RPE (1–10)</span>
-            <input
-              type="number"
-              min={1}
-              max={10}
-              value={rpe}
-              onChange={(e) => setRpe(Number(e.target.value))}
-              className={inputCls}
-            />
-          </label>
-
-          <div className="sm:col-span-2 lg:col-span-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Hangboard / campus sets</span>
-              <button
-                type="button"
-                onClick={() =>
-                  setWorkout((w) => [...w, { exercise: "hangboard", detail: "", sets: 3 }])
-                }
-                className="text-sm font-semibold text-lake-600 hover:text-lake-700 hover:underline"
-              >
-                + Add set group
-              </button>
-            </div>
-            {workout.map((item, i) => (
-              <div key={i} className="mt-2 flex flex-wrap items-center gap-2">
-                <select
-                  value={item.exercise}
-                  onChange={(e) => updateWorkoutItem(i, { exercise: e.target.value })}
-                  className="rounded-lg border border-steel-200 bg-white px-2 py-1.5 text-sm focus:border-lake-500 focus:outline-none focus:ring-2 focus:ring-lake-500/30"
-                >
-                  <option value="hangboard">Hangboard</option>
-                  <option value="campus">Campus</option>
-                  <option value="core">Core</option>
-                  <option value="other">Other</option>
-                </select>
-                <input
-                  value={item.detail}
-                  onChange={(e) => updateWorkoutItem(i, { detail: e.target.value })}
-                  placeholder='e.g. "20mm 7/3 repeaters"'
-                  className="min-w-40 flex-1 rounded-lg border border-steel-200 bg-white px-2 py-1.5 text-sm focus:border-lake-500 focus:outline-none focus:ring-2 focus:ring-lake-500/30"
-                />
-                <input
-                  type="number"
-                  min={1}
-                  value={item.sets}
-                  onChange={(e) => updateWorkoutItem(i, { sets: Number(e.target.value) })}
-                  className="w-16 rounded-lg border border-steel-200 bg-white px-2 py-1.5 text-sm focus:border-lake-500 focus:outline-none focus:ring-2 focus:ring-lake-500/30"
-                />
-                <span className="text-xs text-steel-500">sets</span>
-                <button
-                  type="button"
-                  onClick={() => setWorkout((w) => w.filter((_, j) => j !== i))}
-                  className="text-xs text-steel-400 transition-colors hover:text-red-600"
-                >
-                  remove
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <label className="block sm:col-span-2 lg:col-span-4">
-            <span className="label">Notes</span>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={2}
-              className={inputCls}
-            />
-          </label>
-          <div className="sm:col-span-2 lg:col-span-4">
-            <button type="submit" disabled={busy} className="btn-primary">
-              {busy ? "Saving…" : "Save session"}
-            </button>
-          </div>
-        </form>
+        <SessionForm
+          busy={busy}
+          onSubmit={(values) => void onSubmit(values)}
+          className="mt-4"
+        />
       )}
 
       <div className="mt-4 space-y-2">
@@ -242,10 +108,17 @@ export default function SessionsPage() {
               {TYPE_LABELS[session.session_type]}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-ink">
-                {session.duration_minutes} min
-                {session.rpe != null && (
-                  <span className="font-normal text-steel-500"> · RPE {session.rpe}</span>
+              <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
+                <span>
+                  {session.duration_minutes} min
+                  {session.rpe != null && (
+                    <span className="font-normal text-steel-500"> · RPE {session.rpe}</span>
+                  )}
+                </span>
+                {session.plan_week != null && (
+                  <span className="badge bg-lake-50 text-lake-700">
+                    Plan W{session.plan_week}·D{session.plan_day}
+                  </span>
                 )}
               </p>
               {(session.workout_details?.length ?? 0) > 0 && (
@@ -265,7 +138,7 @@ export default function SessionsPage() {
             <IconButton
               icon="trash"
               label="Delete session"
-              onClick={() => void onDelete(session.id)}
+              onClick={() => void onDelete(session)}
               tone="danger"
             />
           </div>
