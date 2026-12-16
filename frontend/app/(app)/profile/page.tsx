@@ -1,95 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { FormEvent, Suspense, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import FocusPicker from "@/components/FocusPicker";
+import GradeRange, { joinRange, splitRange } from "@/components/GradeRange";
 import PageHeader from "@/components/PageHeader";
 import { SkeletonText } from "@/components/Skeleton";
 import { api, ApiError } from "@/lib/api";
 import { V_SCALE, YDS } from "@/lib/grades";
-import type { UserProfile } from "@/lib/types";
+import { CLIMBING_STYLES } from "@/lib/profile";
+import type { Expedition, UserProfile } from "@/lib/types";
 
-const STYLES: { value: string; label: string }[] = [
-  { value: "boulder", label: "Bouldering" },
-  { value: "sport", label: "Sport" },
-  { value: "trad", label: "Trad" },
-  { value: "all-round", label: "All-round" },
-];
-
-/** Grade ranges are stored as "V4-V6" / "5.10d-5.11b". Neither scale uses a
- * hyphen inside a grade, so splitting on the first one is unambiguous. */
-function splitRange(range: string | null, scale: string[]): [string, string] {
-  if (!range) return ["", ""];
-  const [lo, hi = lo] = range.split("-").map((g) => g.trim());
-  return scale.includes(lo) && scale.includes(hi) ? [lo, hi] : ["", ""];
-}
-
-function joinRange(lo: string, hi: string): string | null {
-  if (!lo && !hi) return null;
-  if (!lo || !hi || lo === hi) return lo || hi;
-  return `${lo}-${hi}`;
-}
-
-function GradeRange({
-  label,
-  scale,
-  value,
-  onChange,
-}: {
-  label: string;
-  scale: string[];
-  value: [string, string];
-  onChange: (v: [string, string]) => void;
-}) {
-  const [lo, hi] = value;
-  return (
-    <div>
-      <p className="label">{label}</p>
-      <div className="flex items-center gap-2">
-        <select
-          aria-label={`${label} — from`}
-          value={lo}
-          onChange={(e) => {
-            const next = e.target.value;
-            // Keep the range ordered: raising the floor past the ceiling drags it along.
-            const bumped = hi && next && scale.indexOf(next) > scale.indexOf(hi) ? next : hi;
-            onChange([next, bumped]);
-          }}
-          className="field"
-        >
-          <option value="">—</option>
-          {scale.map((g) => (
-            <option key={g}>{g}</option>
-          ))}
-        </select>
-        <span className="mt-1 text-sm text-steel-400">to</span>
-        <select
-          aria-label={`${label} — to`}
-          value={hi}
-          onChange={(e) => onChange([lo, e.target.value])}
-          className="field"
-        >
-          <option value="">—</option>
-          {scale
-            .filter((g) => !lo || scale.indexOf(g) >= scale.indexOf(lo))
-            .map((g) => (
-              <option key={g}>{g}</option>
-            ))}
-        </select>
-      </div>
-    </div>
-  );
-}
-
-function ProfileForm() {
-  // Set by the register page: a new account lands here first, because an
-  // empty profile is what the coach sees.
-  const welcome = useSearchParams().get("welcome") === "1";
-
+export default function ProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // Fetched separately from the profile: a failure here hides the card and
+  // nothing else, since the form doesn't depend on it.
+  const [expedition, setExpedition] = useState<Expedition | null>(null);
+  const [expeditionState, setExpeditionState] = useState<"loading" | "ready" | "failed">(
+    "loading"
+  );
 
   const [displayName, setDisplayName] = useState("");
   const [style, setStyle] = useState("");
@@ -97,6 +30,7 @@ function ProfileForm() {
   const [boulderRange, setBoulderRange] = useState<[string, string]>(["", ""]);
   const [routeRange, setRouteRange] = useState<[string, string]>(["", ""]);
   const [goals, setGoals] = useState("");
+  const [trainingFocus, setTrainingFocus] = useState<string[]>([]);
 
   function load(p: UserProfile) {
     setProfile(p);
@@ -106,6 +40,7 @@ function ProfileForm() {
     setBoulderRange(splitRange(p.grade_range_boulder, V_SCALE));
     setRouteRange(splitRange(p.grade_range_route, YDS));
     setGoals(p.goals ?? "");
+    setTrainingFocus(p.training_focus ?? []);
   }
 
   useEffect(() => {
@@ -113,6 +48,16 @@ function ProfileForm() {
       .me()
       .then(load)
       .catch((e) => setError(e instanceof ApiError ? e.message : "Could not load your profile"));
+  }, []);
+
+  useEffect(() => {
+    api
+      .currentExpedition()
+      .then((current) => {
+        setExpedition(current);
+        setExpeditionState("ready");
+      })
+      .catch(() => setExpeditionState("failed"));
   }, []);
 
   async function onSubmit(e: FormEvent) {
@@ -129,6 +74,7 @@ function ProfileForm() {
           grade_range_boulder: joinRange(...boulderRange),
           grade_range_route: joinRange(...routeRange),
           goals: goals.trim() || null,
+          training_focus: trainingFocus.length > 0 ? trainingFocus : null,
         })
       );
       setSaved(true);
@@ -139,19 +85,46 @@ function ProfileForm() {
     }
   }
 
+  const activeExpedition = expedition?.status === "active" ? expedition : null;
+
   return (
     <div>
       <PageHeader
-        eyebrow={welcome ? "Welcome to Ascent" : "Your account"}
+        eyebrow="Your account"
         title="Profile"
-        description={
-          welcome
-            ? "A minute here makes the coach and your training plans much sharper — they read this before every answer. Everything is optional and editable later."
-            : "The coach reads this before every answer, so the more it knows about how and where you climb, the more specific its advice gets."
-        }
+        description="The coach reads this before every answer, so the more it knows about how and where you climb, the more specific its advice gets."
       />
 
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+
+      {expeditionState === "loading" && (
+        <div className="card mt-4 p-5">
+          <SkeletonText lines={2} />
+        </div>
+      )}
+      {expeditionState === "ready" && (
+        <section className="card mt-4 flex flex-wrap items-center justify-between gap-3 p-5">
+          <div className="min-w-0">
+            <h2 className="font-semibold text-ink">Expedition</h2>
+            <p className="mt-1 text-sm text-steel-600">
+              {activeExpedition
+                ? `${activeExpedition.mountain.name} · Stage ${
+                    (activeExpedition.current_stage_index ?? 0) + 1
+                  } of ${activeExpedition.mountain.stages}`
+                : "No expedition under way"}
+            </p>
+          </div>
+          {activeExpedition ? (
+            <Link href="/expedition" className="btn-secondary">
+              Open expedition
+            </Link>
+          ) : (
+            <Link href="/welcome" className="btn-primary">
+              Choose a mountain
+            </Link>
+          )}
+        </section>
+      )}
 
       {!profile ? (
         <div className="card mt-4 p-5">
@@ -177,7 +150,7 @@ function ProfileForm() {
             <span className="label">Primary discipline</span>
             <select value={style} onChange={(e) => setStyle(e.target.value)} className="field">
               <option value="">—</option>
-              {STYLES.map((s) => (
+              {CLIMBING_STYLES.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}
                 </option>
@@ -205,6 +178,13 @@ function ProfileForm() {
             value={routeRange}
             onChange={setRouteRange}
           />
+          <div className="sm:col-span-2">
+            <p className="label">Training focus</p>
+            <p className="mb-2 text-xs text-steel-500">
+              Up to three things your training blocks should work on.
+            </p>
+            <FocusPicker value={trainingFocus} onChange={setTrainingFocus} />
+          </div>
           <label className="block sm:col-span-2">
             <span className="label">Goals</span>
             <textarea
@@ -219,29 +199,10 @@ function ProfileForm() {
             <button type="submit" disabled={busy} className="btn-primary">
               {busy ? "Saving…" : "Save profile"}
             </button>
-            {saved && welcome && (
-              <Link href="/dashboard" className="btn-secondary">
-                Go to dashboard
-              </Link>
-            )}
-            {!saved && welcome && (
-              <Link href="/dashboard" className="text-sm font-medium text-steel-500 hover:text-steel-700">
-                Skip for now
-              </Link>
-            )}
             {saved && <span className="text-sm text-sage-700">Saved.</span>}
           </div>
         </form>
       )}
     </div>
-  );
-}
-
-export default function ProfilePage() {
-  // useSearchParams needs a Suspense boundary under the app router.
-  return (
-    <Suspense>
-      <ProfileForm />
-    </Suspense>
   );
 }
